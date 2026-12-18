@@ -2,5 +2,22 @@ en:
   gravas:
     name: "Gravas"
     errors:
+      unauthenticated: "Please log in."
+      forbidden: "You are not allowed to do this."
+      invalid_csrf_token: "Your session expired. Reload the page and try again."
+      bad_request: "The request is incomplete."
+      validation_failed: "Please check the highlighted fields."
+      last_identity: "You cannot unlink your only login. Link another account first."
+      last_admin: "There must be at least one instance admin."
+      setup_complete: "Setup is already complete."
+      invalid_setup_code: "This setup code is not valid."
+      forge_in_use: "This forge still has linked accounts."
       not_found: "Not found."
       spa_missing: "The web interface has not been built. Run `npm run build` in frontend/ or use the Vite dev server."
+  activerecord:
+    errors:
+      models:
+        forge_instance:
+          attributes:
+            base_url:
+              https_required: "must use https://"

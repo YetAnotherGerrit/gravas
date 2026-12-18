@@ -20,6 +20,8 @@ export default defineConfig({
     proxy: {
       '/api': { target: apiTarget, changeOrigin: false },
       '/up': { target: apiTarget, changeOrigin: false },
+      '/auth': { target: apiTarget, changeOrigin: false },
+      '/webhooks': { target: apiTarget, changeOrigin: false },
     },
   },
   build: {

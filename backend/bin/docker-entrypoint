@@ -1,18 +1,7 @@
 #!/bin/bash -e
 # Container entrypoint for web, jobs and migrate.
 
-# Docker/Swarm secrets: FOO_FILE=/run/secrets/foo exports FOO with the file's content.
-while IFS='=' read -r name value; do
-  if [[ "$name" == *_FILE && -n "$value" ]]; then
-    target="${name%_FILE}"
-    if [[ ! -r "$value" ]]; then
-      echo "docker-entrypoint: $name points to unreadable file $value" >&2
-      exit 1
-    fi
-    export "$target"="$(< "$value")"
-    unset "$name"
-  fi
-done < <(env)
+# Docker secrets (*_FILE variables) are loaded by config/boot.rb.
 
 # Web and job processes wait until the `migrate` service has brought the schema up
 # to date. Compose orders this via depends_on; Swarm does not, hence the check here.

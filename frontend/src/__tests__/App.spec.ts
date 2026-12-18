@@ -1,49 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia } from 'pinia'
 
-import App from '../App.vue'
-import router from '../router'
-import { i18n, setLocale } from '../i18n'
-
-function mockFetch(status: number, body: unknown) {
-  const fetchMock = vi.fn<typeof fetch>(
-    async () =>
-      new Response(JSON.stringify(body), {
-        status,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-  )
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
-
-async function mountApp() {
-  await router.push('/')
-  await router.isReady()
-  const wrapper = mount(App, { global: { plugins: [createPinia(), router, i18n] } })
-  await flushPromises()
-  return wrapper
-}
-
-const meta = {
-  name: 'Gravas',
-  version: '1.2.3',
-  locale: 'en',
-  available_locales: ['en', 'de'],
-  database: 'ok',
-  source_url: 'https://example.org/src',
-}
+import { setLocale } from '../i18n'
+import { makeUser, meta, mockApi, mountApp, sessionResponse } from './helpers'
 
 afterEach(() => {
   vi.unstubAllGlobals()
   setLocale('en')
+  document.body.innerHTML = ''
 })
 
 describe('App', () => {
   it('renders the shell and instance status', async () => {
-    const fetchMock = mockFetch(200, meta)
-    const wrapper = await mountApp()
+    const fetchMock = mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse()],
+    })
+    const wrapper = await mountApp('/')
 
     expect(wrapper.find('h1').text()).toBe('Welcome to Gravas')
     expect(wrapper.get('[data-testid=version]').text()).toBe('1.2.3')
@@ -53,14 +25,17 @@ describe('App', () => {
   })
 
   it('shows a degraded database from a 503 response', async () => {
-    mockFetch(503, { ...meta, database: 'unavailable' })
-    const wrapper = await mountApp()
+    mockApi({
+      'GET /meta': [503, { ...meta, database: 'unavailable' }],
+      'GET /session': [200, sessionResponse()],
+    })
+    const wrapper = await mountApp('/')
     expect(wrapper.get('[data-testid=database]').text()).toBe('Unavailable')
   })
 
   it('switches the language and updates <html lang>', async () => {
-    mockFetch(200, meta)
-    const wrapper = await mountApp()
+    mockApi({ 'GET /meta': [200, meta], 'GET /session': [200, sessionResponse()] })
+    const wrapper = await mountApp('/')
 
     await wrapper.get('[data-testid=language-select]').setValue('de')
 
@@ -69,8 +44,41 @@ describe('App', () => {
   })
 
   it('has a skip link to the main content', async () => {
-    mockFetch(200, meta)
-    const wrapper = await mountApp()
+    mockApi({ 'GET /meta': [200, meta], 'GET /session': [200, sessionResponse()] })
+    const wrapper = await mountApp('/')
     expect(wrapper.get('a.skip-link').attributes('href')).toBe('#main')
+  })
+
+  it('offers login to visitors and the account + admin links to admins', async () => {
+    mockApi({ 'GET /meta': [200, meta], 'GET /session': [200, sessionResponse()] })
+    let wrapper = await mountApp('/')
+    expect(wrapper.get('[data-testid=user-area]').text()).toContain('Log in')
+    expect(wrapper.find('nav a[href="/admin"]').exists()).toBe(false)
+    wrapper.unmount()
+
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ user: makeUser({ instance_admin: true }) })],
+    })
+    wrapper = await mountApp('/')
+    expect(wrapper.get('[data-testid=user-area]').text()).toContain('Octo Cat')
+    expect(wrapper.find('nav a[href="/admin"]').exists()).toBe(true)
+  })
+
+  it('logs out', async () => {
+    let loggedIn = true
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': () => [200, sessionResponse({ user: loggedIn ? makeUser() : null })],
+      'DELETE /session': () => {
+        loggedIn = false
+        return [204, null]
+      },
+    })
+    const wrapper = await mountApp('/account')
+    await wrapper.get('[data-testid=user-area] button').trigger('click')
+    await vi.waitFor(() =>
+      expect(wrapper.get('[data-testid=user-area]').text()).toContain('Log in'),
+    )
   })
 })

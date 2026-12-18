@@ -11,8 +11,8 @@ Each ranking is a deterministic replay of an immutable vote log, so you can
 change the algorithm, vote weights or decay afterwards and every ranking
 follows.
 
-> **Status:** early development. Milestone 1 (skeleton) is done. Login, forges,
-> voting and ranking come next.
+> **Status:** early development. Milestones 1 (skeleton) and 2 (login, forges,
+> setup wizard, instance admin) are done. Projects, voting and ranking come next.
 
 ## Repository layout
 
@@ -99,16 +99,46 @@ TRAEFIK_PROVIDER=swarm docker stack deploy -c compose.yaml gravas
 The same `compose.yaml` works in both modes. Compose prints warnings about
 Swarm-only keys (`deploy.placement`, `deploy.labels`, …). You can ignore them.
 
+### First-run setup
+
+Open the instance in a browser. A fresh instance redirects to the setup wizard,
+which is locked with a **setup code**. The code is printed in the web logs while
+setup is incomplete. You can also show it with:
+
+```sh
+docker compose -f compose.yaml exec web bin/rails gravas:setup_code
+```
+
+The wizard then:
+
+1. **Connects GitHub** by creating a GitHub App for your instance (GitHub's
+   manifest flow: you confirm on GitHub and come back). Tick "allow installation
+   on any account" if the repositories belong to several organizations.
+   Webhooks are only configured when the instance is reachable from the internet.
+2. **And/or connects GitLab** (gitlab.com or self-hosted, as many as you like):
+   create an OAuth application in GitLab with the redirect URI the wizard shows
+   (`https://<your host>/auth/callback`), mark it confidential, select the scopes
+   `read_user` and `read_api`, and enter its ID and secret.
+3. **Makes you instance admin**: the first login from the browser that unlocked
+   the wizard becomes instance admin. Alternatively, list admins in
+   `GRAVAS_INSTANCE_ADMINS` (e.g. `github.com:octocat,gitlab.com:alice`); then
+   only those become admins.
+
+Instance admins manage users, forges and the audit log under **Admin**. Users
+can link several forge accounts under **Account**; each forge account belongs to
+exactly one Gravas user, so nobody can vote twice.
+
 ### Configuration
 
 All settings are environment variables. `deploy/.env.example` documents them.
-Secrets are passed as Docker secrets (files). The entrypoint maps every
-`FOO_FILE=/run/secrets/foo` variable to `FOO`.
+Secrets are passed as Docker secrets (files). Every Rails process maps
+`FOO_FILE=/run/secrets/foo` to `FOO` at boot, including one-off commands run
+with `docker compose exec`.
 
 | Secret            | Purpose |
 |-------------------|---------|
 | `db_password`     | PostgreSQL password |
-| `secret_key_base` | Rails session/cookie encryption |
+| `secret_key_base` | Session cookies, and the encryption of stored OAuth tokens and forge credentials. **Changing it logs everyone out and makes stored forge credentials unreadable** (re-enter them under Admin → Forges). |
 | `gravas_hmac_key` | Pseudonymizes the forge identities of deleted accounts, so they cannot vote twice. **If you lose it, deleted users can vote again under a new account.** |
 
 ### Health and logs

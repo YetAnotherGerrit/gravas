@@ -1,0 +1,17 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "b28f32d8fd17c9826524772d3bc66ed4ef8bd534b98f962ec5d9ca16e7fb2a45",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/auth_controller.rb",
+      "line": 29,
+      "code": "redirect_to(ForgeInstance.enabled.find_by(:id => params[:forge_instance_id]).adapter.authorize_url(:redirect_uri => oauth_callback_url, :state => SecureRandom.urlsafe_base64(32), :code_challenge => ((SecureRandom.urlsafe_base64(48) and Base64.urlsafe_encode64(OpenSSL::Digest::SHA256.digest(SecureRandom.urlsafe_base64(48)), :padding => false)))), :allow_other_host => true)",
+      "confidence": "Weak",
+      "note": "Redirects to the authorize URL of an admin-configured forge instance (found by id among enabled forges); the host is never taken from request parameters."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

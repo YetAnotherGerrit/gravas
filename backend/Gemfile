@@ -17,10 +17,18 @@ gem "bootsnap", require: false
 # HTTP asset caching/compression in front of Puma; serves the Vue build from public/.
 gem "thruster", require: false
 
+# HTTP client for the forge adapters (GitHub, GitLab).
+gem "faraday", "~> 2.12"
+
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "rspec-rails", "~> 8.0"
+  gem "factory_bot_rails"
   gem "bundler-audit", require: false
   gem "brakeman", require: false
   gem "rubocop-rails-omakase", require: false
+end
+
+group :test do
+  gem "webmock"
 end

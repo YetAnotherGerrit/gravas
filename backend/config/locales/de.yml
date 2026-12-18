@@ -2,5 +2,22 @@ de:
   gravas:
     name: "Gravas"
     errors:
+      unauthenticated: "Bitte melde dich an."
+      forbidden: "Dazu bist du nicht berechtigt."
+      invalid_csrf_token: "Deine Sitzung ist abgelaufen. Lade die Seite neu und versuche es noch einmal."
+      bad_request: "Die Anfrage ist unvollständig."
+      validation_failed: "Bitte prüfe die markierten Felder."
+      last_identity: "Du kannst deinen einzigen Login nicht entfernen. Verknüpfe zuerst ein anderes Konto."
+      last_admin: "Es muss mindestens einen Instanz-Admin geben."
+      setup_complete: "Die Einrichtung ist bereits abgeschlossen."
+      invalid_setup_code: "Dieser Einrichtungscode ist ungültig."
+      forge_in_use: "Mit dieser Forge sind noch Konten verknüpft."
       not_found: "Nicht gefunden."
       spa_missing: "Die Weboberfläche wurde nicht gebaut. Führe `npm run build` in frontend/ aus oder nutze den Vite-Dev-Server."
+  activerecord:
+    errors:
+      models:
+        forge_instance:
+          attributes:
+            base_url:
+              https_required: "muss https:// verwenden"

@@ -10,9 +10,61 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_000004) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "audit_events", force: :cascade do |t|
+    t.bigint "actor_id"
+    t.string "action", null: false
+    t.string "subject_type"
+    t.bigint "subject_id"
+    t.jsonb "data", default: {}, null: false
+    t.string "ip"
+    t.datetime "created_at", null: false
+    t.index ["action", "created_at"], name: "index_audit_events_on_action_and_created_at"
+    t.index ["actor_id"], name: "index_audit_events_on_actor_id"
+    t.index ["subject_type", "subject_id"], name: "index_audit_events_on_subject"
+  end
+
+  create_table "forge_instances", force: :cascade do |t|
+    t.string "kind", null: false
+    t.string "name", null: false
+    t.string "base_url", null: false
+    t.string "api_url", null: false
+    t.boolean "enabled", default: true, null: false
+    t.string "client_id", null: false
+    t.text "client_secret"
+    t.string "scopes"
+    t.bigint "app_id"
+    t.string "app_slug"
+    t.text "private_key"
+    t.text "webhook_secret"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["base_url"], name: "index_forge_instances_on_base_url", unique: true
+  end
+
+  create_table "identities", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "forge_instance_id", null: false
+    t.string "forge_uid", null: false
+    t.string "login", null: false
+    t.string "name"
+    t.string "avatar_url"
+    t.datetime "account_created_at"
+    t.text "access_token"
+    t.text "refresh_token"
+    t.datetime "token_expires_at"
+    t.datetime "refresh_token_expires_at"
+    t.datetime "last_login_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["forge_instance_id", "forge_uid"], name: "index_identities_on_forge_instance_id_and_forge_uid", unique: true
+    t.index ["forge_instance_id", "login"], name: "index_identities_on_forge_instance_id_and_login"
+    t.index ["forge_instance_id"], name: "index_identities_on_forge_instance_id"
+    t.index ["user_id"], name: "index_identities_on_user_id"
+  end
 
   create_table "solid_cable_messages", force: :cascade do |t|
     t.binary "channel", null: false
@@ -184,6 +236,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_000003) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "users", force: :cascade do |t|
+    t.string "name"
+    t.string "avatar_url"
+    t.boolean "instance_admin", default: false, null: false
+    t.datetime "last_login_at"
+    t.datetime "anonymized_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["instance_admin"], name: "index_users_on_instance_admin", where: "instance_admin"
+  end
+
+  add_foreign_key "audit_events", "users", column: "actor_id"
+  add_foreign_key "identities", "forge_instances"
+  add_foreign_key "identities", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

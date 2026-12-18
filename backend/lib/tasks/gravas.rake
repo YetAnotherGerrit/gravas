@@ -27,3 +27,14 @@ namespace :gravas do
     end
   end
 end
+
+namespace :gravas do
+  desc "Print the code that unlocks the first-run setup wizard"
+  task setup_code: :environment do
+    if Setup.required?
+      puts Setup.code
+    else
+      puts "Setup is complete; the setup wizard is only available to instance admins."
+    end
+  end
+end

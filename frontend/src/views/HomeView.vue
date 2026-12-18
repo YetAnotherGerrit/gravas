@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
+import { RouterLink } from 'vue-router'
+
 import { useMetaStore } from '@/stores/meta'
+import { useSessionStore } from '@/stores/session'
 
 const { t } = useI18n()
 const metaStore = useMetaStore()
+const session = useSessionStore()
 </script>
 
 <template>
@@ -12,6 +16,12 @@ const metaStore = useMetaStore()
     <h1>{{ t('home.title') }}</h1>
     <p class="lead">{{ t('app.tagline') }}</p>
     <p>{{ t('home.intro') }}</p>
+    <p v-if="session.setup?.required && !session.isLoggedIn">
+      <RouterLink to="/setup" class="btn btn-primary">{{ t('login.toSetup') }}</RouterLink>
+    </p>
+    <p v-else-if="session.loaded && !session.isLoggedIn">
+      <RouterLink to="/login" class="btn btn-primary">{{ t('nav.login') }}</RouterLink>
+    </p>
   </section>
 
   <section class="card" aria-labelledby="status-heading">

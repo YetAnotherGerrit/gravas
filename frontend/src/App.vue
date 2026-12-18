@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
 import { useMetaStore } from '@/stores/meta'
+import { useSessionStore } from '@/stores/session'
 
 const { t } = useI18n()
 const metaStore = useMetaStore()
+const session = useSessionStore()
+const router = useRouter()
+
+async function logout() {
+  await session.logout()
+  await router.push('/')
+}
 
 onMounted(() => {
   void metaStore.load()
@@ -21,7 +29,29 @@ onMounted(() => {
       <RouterLink to="/" class="brand">{{ t('app.name') }}</RouterLink>
       <nav :aria-label="t('nav.main')">
         <RouterLink to="/">{{ t('nav.home') }}</RouterLink>
+        <RouterLink v-if="session.isAdmin" to="/admin">{{ t('nav.admin') }}</RouterLink>
       </nav>
+      <div class="user" data-testid="user-area">
+        <template v-if="session.user">
+          <RouterLink
+            to="/account"
+            class="me"
+            :aria-label="t('nav.userMenu', { name: session.user.name })"
+          >
+            <img
+              v-if="session.user.avatar_url"
+              :src="session.user.avatar_url"
+              alt=""
+              class="avatar"
+            />
+            <span>{{ session.user.name }}</span>
+          </RouterLink>
+          <button type="button" class="btn btn-small" @click="logout">{{ t('nav.logout') }}</button>
+        </template>
+        <RouterLink v-else-if="session.loaded" to="/login" class="btn btn-small btn-primary">
+          {{ t('nav.login') }}
+        </RouterLink>
+      </div>
       <LanguageSwitcher />
     </div>
   </header>
@@ -84,8 +114,22 @@ nav {
   gap: var(--space-4);
 }
 
-nav a.router-link-exact-active {
+nav a.router-link-exact-active,
+nav a.router-link-active:not([href='/']) {
   font-weight: 600;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.me {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+  text-decoration: none;
 }
 
 main {

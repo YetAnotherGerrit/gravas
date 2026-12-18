@@ -57,5 +57,13 @@ module Gravas
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # The SPA authenticates with an encrypted session cookie (stateless web nodes,
+    # no sticky sessions) and sends the CSRF token as X-CSRF-Token.
+    # SameSite=Lax keeps the cookie on the top-level redirect back from the forge.
+    config.session_store :cookie_store, key: "_gravas_session", same_site: :lax,
+      httponly: true, expire_after: 30.days
+    config.middleware.use ActionDispatch::Cookies
+    config.middleware.use config.session_store, config.session_options
   end
 end
