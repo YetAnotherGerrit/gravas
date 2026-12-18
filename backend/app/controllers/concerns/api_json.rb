@@ -30,6 +30,42 @@ module ApiJson
     )
   end
 
+  def project_json(project, detail: false)
+    json = { slug: project.slug, name: project.name, description: project.description,
+             repositories_count: project.project_repositories.size, boards_count: project.boards.size,
+             can_admin: project.admin?(current_user), created_at: project.created_at }
+    json[:boards] = project.boards.order(:name).map { board_json(it) } if detail
+    json
+  end
+
+  def repository_json(repository, project: nil)
+    json = { id: repository.id, forge_instance_id: repository.forge_instance_id, forge: repository.forge_instance.host,
+             kind: repository.forge_instance.kind, full_path: repository.full_path, html_url: repository.html_url,
+             private: repository.private, sync_status: repository.sync_status, sync_error: repository.sync_error,
+             last_synced_at: repository.last_synced_at, open_issues_count: repository.issues.open.count }
+    if repository.forge_instance.gitlab? && project&.admin?(current_user)
+      json[:webhook] = { configured: repository.webhook_id.present?, url: repository.webhook_url(request.base_url),
+                         secret: repository.webhook_secret }
+    end
+    json
+  end
+
+  def board_json(board)
+    { id: board.id, name: board.name, prompt: board.prompt, criterion_key: board.criterion_key, filter: board.filter,
+      algorithm: board.algorithm, coverage_k: board.coverage_k, visibility: board.visibility,
+      issues_count: board.issues_count, materialized_at: board.materialized_at, exclusions_count: board.exclusions.size,
+      updated_at: board.updated_at }
+  end
+
+  def issue_json(issue, body: false)
+    json = { id: issue.id, number: issue.number, title: issue.title, state: issue.state, html_url: issue.html_url,
+             repository: issue.repository.full_path, labels: issue.labels.map { { name: it, color: issue.label_colors[it] } },
+             issue_type: issue.issue_type, milestone: issue.milestone, assignees: issue.assignees,
+             author: issue.author, reactions: issue.reactions, forge_updated_at: issue.forge_updated_at }
+    json[:body_html] = issue.body_html if body
+    json
+  end
+
   def oauth_callback_url
     "#{request.base_url}/auth/callback"
   end

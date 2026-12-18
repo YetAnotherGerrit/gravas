@@ -6,6 +6,7 @@ class ForgeInstance < ApplicationRecord
   GITLAB_DEFAULT_SCOPES = "read_user read_api".freeze
 
   has_many :identities, dependent: :restrict_with_error
+  has_many :issue_repositories, class_name: "Repository", dependent: :restrict_with_error
 
   encrypts :client_secret, :private_key, :webhook_secret
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230005) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,48 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000004) do
     t.index ["action", "created_at"], name: "index_audit_events_on_action_and_created_at"
     t.index ["actor_id"], name: "index_audit_events_on_actor_id"
     t.index ["subject_type", "subject_id"], name: "index_audit_events_on_subject"
+  end
+
+  create_table "board_exclusions", force: :cascade do |t|
+    t.bigint "board_id", null: false
+    t.bigint "issue_id", null: false
+    t.bigint "excluded_by_id"
+    t.string "reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["board_id", "issue_id"], name: "index_board_exclusions_on_board_id_and_issue_id", unique: true
+    t.index ["excluded_by_id"], name: "index_board_exclusions_on_excluded_by_id"
+    t.index ["issue_id"], name: "index_board_exclusions_on_issue_id"
+  end
+
+  create_table "board_issues", force: :cascade do |t|
+    t.bigint "board_id", null: false
+    t.bigint "issue_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["board_id", "issue_id"], name: "index_board_issues_on_board_id_and_issue_id", unique: true
+    t.index ["issue_id"], name: "index_board_issues_on_issue_id"
+  end
+
+  create_table "boards", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "name", null: false
+    t.string "criterion_key", null: false
+    t.text "prompt", null: false
+    t.jsonb "filter", default: {}, null: false
+    t.string "algorithm", default: "elo", null: false
+    t.jsonb "algo_params", default: {}, null: false
+    t.integer "decay_half_life_days"
+    t.integer "revote_after_days"
+    t.integer "coverage_k", default: 3, null: false
+    t.string "visibility", default: "voters", null: false
+    t.jsonb "voter_policy", default: {"mode" => "logged_in"}, null: false
+    t.jsonb "writeback", default: {}, null: false
+    t.integer "issues_count", default: 0, null: false
+    t.datetime "materialized_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "criterion_key"], name: "index_boards_on_project_id_and_criterion_key"
+    t.index ["project_id"], name: "index_boards_on_project_id"
   end
 
   create_table "forge_instances", force: :cascade do |t|
@@ -60,10 +102,96 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000004) do
     t.datetime "last_login_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "scopes"
     t.index ["forge_instance_id", "forge_uid"], name: "index_identities_on_forge_instance_id_and_forge_uid", unique: true
     t.index ["forge_instance_id", "login"], name: "index_identities_on_forge_instance_id_and_login"
     t.index ["forge_instance_id"], name: "index_identities_on_forge_instance_id"
     t.index ["user_id"], name: "index_identities_on_user_id"
+  end
+
+  create_table "issues", force: :cascade do |t|
+    t.bigint "repository_id", null: false
+    t.string "forge_issue_id", null: false
+    t.integer "number", null: false
+    t.string "title", null: false
+    t.text "body_md"
+    t.text "body_html"
+    t.jsonb "labels", default: [], null: false
+    t.jsonb "label_colors", default: {}, null: false
+    t.string "issue_type"
+    t.string "milestone"
+    t.string "state", null: false
+    t.jsonb "assignees", default: [], null: false
+    t.string "author"
+    t.integer "reactions", default: 0, null: false
+    t.string "html_url", null: false
+    t.datetime "forge_created_at"
+    t.datetime "forge_updated_at"
+    t.datetime "closed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["assignees"], name: "index_issues_on_assignees", using: :gin
+    t.index ["labels"], name: "index_issues_on_labels", using: :gin
+    t.index ["repository_id", "forge_issue_id"], name: "index_issues_on_repository_id_and_forge_issue_id", unique: true
+    t.index ["repository_id", "state"], name: "index_issues_on_repository_id_and_state"
+    t.index ["repository_id"], name: "index_issues_on_repository_id"
+  end
+
+  create_table "project_memberships", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "user_id", null: false
+    t.string "role", default: "admin", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "user_id"], name: "index_project_memberships_on_project_id_and_user_id", unique: true
+    t.index ["project_id"], name: "index_project_memberships_on_project_id"
+    t.index ["user_id"], name: "index_project_memberships_on_user_id"
+  end
+
+  create_table "project_repositories", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "repository_id", null: false
+    t.bigint "added_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["added_by_id"], name: "index_project_repositories_on_added_by_id"
+    t.index ["project_id", "repository_id"], name: "index_project_repositories_on_project_id_and_repository_id", unique: true
+    t.index ["project_id"], name: "index_project_repositories_on_project_id"
+    t.index ["repository_id"], name: "index_project_repositories_on_repository_id"
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "description"
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_projects_on_created_by_id"
+    t.index ["slug"], name: "index_projects_on_slug", unique: true
+  end
+
+  create_table "repositories", force: :cascade do |t|
+    t.bigint "forge_instance_id", null: false
+    t.string "forge_repo_id", null: false
+    t.string "full_path", null: false
+    t.string "html_url", null: false
+    t.boolean "private", default: false, null: false
+    t.bigint "installation_id"
+    t.bigint "connected_by_id"
+    t.string "webhook_id"
+    t.text "webhook_secret"
+    t.datetime "synced_until"
+    t.string "sync_etag"
+    t.datetime "last_synced_at"
+    t.datetime "last_full_sync_at"
+    t.string "sync_status", default: "pending", null: false
+    t.text "sync_error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["connected_by_id"], name: "index_repositories_on_connected_by_id"
+    t.index ["forge_instance_id", "forge_repo_id"], name: "index_repositories_on_forge_instance_id_and_forge_repo_id", unique: true
+    t.index ["forge_instance_id"], name: "index_repositories_on_forge_instance_id"
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -248,8 +376,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000004) do
   end
 
   add_foreign_key "audit_events", "users", column: "actor_id"
+  add_foreign_key "board_exclusions", "boards", on_delete: :cascade
+  add_foreign_key "board_exclusions", "issues", on_delete: :cascade
+  add_foreign_key "board_exclusions", "users", column: "excluded_by_id", on_delete: :nullify
+  add_foreign_key "board_issues", "boards", on_delete: :cascade
+  add_foreign_key "board_issues", "issues", on_delete: :cascade
+  add_foreign_key "boards", "projects", on_delete: :cascade
   add_foreign_key "identities", "forge_instances"
   add_foreign_key "identities", "users"
+  add_foreign_key "issues", "repositories", on_delete: :cascade
+  add_foreign_key "project_memberships", "projects", on_delete: :cascade
+  add_foreign_key "project_memberships", "users", on_delete: :cascade
+  add_foreign_key "project_repositories", "projects", on_delete: :cascade
+  add_foreign_key "project_repositories", "repositories"
+  add_foreign_key "project_repositories", "users", column: "added_by_id", on_delete: :nullify
+  add_foreign_key "projects", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "repositories", "forge_instances"
+  add_foreign_key "repositories", "identities", column: "connected_by_id", on_delete: :nullify
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

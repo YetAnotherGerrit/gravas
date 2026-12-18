@@ -69,6 +69,7 @@ class SignIn
       refresh_token: @token.refresh_token,
       token_expires_at: @token.expires_at,
       refresh_token_expires_at: @token.refresh_token_expires_at,
+      scopes: @token.scopes,
       last_login_at: Time.current
     }
   end

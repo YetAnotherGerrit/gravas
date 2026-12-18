@@ -19,6 +19,10 @@ gem "thruster", require: false
 
 # HTTP client for the forge adapters (GitHub, GitLab).
 gem "faraday", "~> 2.12"
+# GitHub App authentication (RS256 JWT -> installation tokens).
+gem "jwt", "~> 3.1"
+# Issue Markdown -> HTML (sanitized with rails-html-sanitizer afterwards).
+gem "commonmarker", "~> 2.5"
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"

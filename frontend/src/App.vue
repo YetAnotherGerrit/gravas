@@ -29,6 +29,7 @@ onMounted(() => {
       <RouterLink to="/" class="brand">{{ t('app.name') }}</RouterLink>
       <nav :aria-label="t('nav.main')">
         <RouterLink to="/">{{ t('nav.home') }}</RouterLink>
+        <RouterLink v-if="session.isLoggedIn" to="/projects">{{ t('nav.projects') }}</RouterLink>
         <RouterLink v-if="session.isAdmin" to="/admin">{{ t('nav.admin') }}</RouterLink>
       </nav>
       <div class="user" data-testid="user-area">

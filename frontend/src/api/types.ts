@@ -76,3 +76,109 @@ export interface ApiErrorBody {
     fields?: Record<string, string[]>
   }
 }
+
+export interface Project {
+  slug: string
+  name: string
+  description: string | null
+  repositories_count: number
+  boards_count: number
+  can_admin: boolean
+  created_at: string
+  boards?: Board[]
+}
+
+export interface Repository {
+  id: number
+  forge_instance_id: number
+  forge: string
+  kind: ForgeKind
+  full_path: string
+  html_url: string
+  private: boolean
+  sync_status: 'pending' | 'ok' | 'error'
+  sync_error: string | null
+  last_synced_at: string | null
+  open_issues_count: number
+  webhook?: { configured: boolean; url: string; secret: string | null }
+}
+
+export interface AvailableRepository {
+  forge_repo_id: string
+  full_path: string
+  html_url: string
+  private: boolean
+  admin: boolean
+  description: string | null
+}
+
+export interface BoardFilter {
+  repository_ids: number[]
+  labels: { include: string[]; match: 'any' | 'all'; exclude: string[] }
+  issue_types: string[]
+  milestones: string[]
+  assignees: string[]
+  states: ('open' | 'closed')[]
+}
+
+export interface Board {
+  id: number
+  name: string
+  prompt: string
+  criterion_key: string
+  filter: BoardFilter
+  algorithm: string
+  coverage_k: number
+  visibility: 'public' | 'voters' | 'admins'
+  issues_count: number
+  materialized_at: string | null
+  exclusions_count: number
+  updated_at: string
+}
+
+export interface IssueLabel {
+  name: string
+  color: string | null
+}
+
+export interface Issue {
+  id: number
+  number: number
+  title: string
+  state: string
+  html_url: string
+  repository: string
+  labels: IssueLabel[]
+  issue_type: string | null
+  milestone: string | null
+  assignees: string[]
+  author: string | null
+  reactions: number
+  forge_updated_at: string | null
+  body_html?: string | null
+}
+
+export interface Facet {
+  name: string
+  count: number
+  color?: string | null
+}
+
+export interface Facets {
+  labels: Facet[]
+  milestones: Facet[]
+  issue_types: Facet[]
+  assignees: Facet[]
+  repositories: { id: number; full_path: string }[]
+}
+
+export function emptyFilter(): BoardFilter {
+  return {
+    repository_ids: [],
+    labels: { include: [], match: 'any', exclude: [] },
+    issue_types: [],
+    milestones: [],
+    assignees: [],
+    states: ['open'],
+  }
+}

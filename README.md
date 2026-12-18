@@ -11,8 +11,9 @@ Each ranking is a deterministic replay of an immutable vote log, so you can
 change the algorithm, vote weights or decay afterwards and every ranking
 follows.
 
-> **Status:** early development. Milestones 1 (skeleton) and 2 (login, forges,
-> setup wizard, instance admin) are done. Projects, voting and ranking come next.
+> **Status:** early development. Milestones 1–3 are done: skeleton; login,
+> forges, setup wizard and instance admin; projects, repository sync and boards
+> with filters. Voting and ranking come next.
 
 ## Repository layout
 
@@ -127,6 +128,27 @@ The wizard then:
 Instance admins manage users, forges and the audit log under **Admin**. Users
 can link several forge accounts under **Account**; each forge account belongs to
 exactly one Gravas user, so nobody can vote twice.
+
+### Projects, repositories and boards
+
+Any logged-in user can create a **project** and becomes its admin. Project
+admins add repositories they administer on the forge (GitHub: admin; GitLab:
+Maintainer or Owner):
+
+- **GitHub:** the Gravas GitHub App must be installed on the repository. The
+  repository picker links to the installation page.
+- **GitLab:** Gravas reads issues with the token of the admin who connected the
+  repository. To let Gravas create the webhook itself, grant GitLab write access
+  (`api` scope) from the picker; otherwise the project page shows the webhook URL
+  and secret token to add by hand.
+
+Issues sync by webhook and, as a fallback, by polling every
+`GRAVAS_POLL_INTERVAL_MINUTES` (default 10), with a full resync once a day.
+Confidential GitLab issues and pull requests are never imported.
+
+A **board** selects issues with a filter (labels with AND/OR and exclusions,
+issue type, milestone, assignee, state, repositories) and shows a live preview
+while you edit it. Issues can also be excluded from a board by hand.
 
 ### Configuration
 

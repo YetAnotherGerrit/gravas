@@ -9,6 +9,12 @@ Rails.application.routes.draw do
     post ":forge_instance_id", action: :start, as: :auth_start, constraints: { forge_instance_id: /\d+/ }
   end
 
+  # Forge webhooks (authenticated by signature / secret token, no session).
+  scope "webhooks", module: "webhooks", as: "webhooks" do
+    post "github(/:forge_instance_id)", to: "github#create", as: :github, constraints: { forge_instance_id: /\d+/ }
+    post "gitlab/:forge_instance_id", to: "gitlab#create", as: :gitlab, constraints: { forge_instance_id: /\d+/ }
+  end
+
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       get "meta", to: "meta#show"
@@ -19,6 +25,27 @@ Rails.application.routes.draw do
       resource :setup, only: :show, controller: "setup" do
         post :unlock
         post :github_manifest
+      end
+
+      get "forge_instances/:forge_instance_id/repositories", to: "available_repositories#index",
+        as: :available_repositories
+
+      resources :projects, param: :slug, only: %i[index show create update destroy] do
+        scope module: "projects" do
+          resources :repositories, only: %i[index create destroy] do
+            member do
+              post :sync
+              post :webhook
+            end
+          end
+          resources :admins, only: %i[index create destroy]
+          resource :facets, only: :show
+          resources :boards, only: %i[index show create update destroy] do
+            post :preview, on: :collection
+            get :issues, on: :member
+            resources :exclusions, only: %i[create destroy], param: :issue_id
+          end
+        end
       end
 
       namespace :admin do

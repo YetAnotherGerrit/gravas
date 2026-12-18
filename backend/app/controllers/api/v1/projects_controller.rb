@@ -1,0 +1,54 @@
+module Api
+  module V1
+    class ProjectsController < BaseController
+      include ApiJson
+      include ProjectScoped
+      before_action :require_login!
+      before_action :set_project, only: %i[show update destroy]
+      before_action :require_project_admin!, only: %i[update destroy]
+
+      def index
+        projects = Project.includes(:project_repositories, :boards).order(:name)
+        render json: { projects: projects.map { project_json(it) } }
+      end
+
+      def show
+        render json: { project: project_json(@project, detail: true) }
+      end
+
+      # Any logged-in user can create a project and becomes its admin; adding
+      # repositories then requires admin rights on them at the forge.
+      def create
+        project = Project.new(project_params.merge(created_by: current_user))
+        Project.transaction do
+          project.save!
+          project.memberships.create!(user: current_user, role: "admin")
+        end
+        audit!("project.created", subject: project, slug: project.slug)
+        render json: { project: project_json(project, detail: true) }, status: :created
+      rescue ActiveRecord::RecordInvalid
+        render_validation_errors(project)
+      end
+
+      def update
+        if @project.update(project_params.except(:slug))
+          render json: { project: project_json(@project, detail: true) }
+        else
+          render_validation_errors(@project)
+        end
+      end
+
+      def destroy
+        @project.destroy!
+        audit!("project.deleted", slug: @project.slug, name: @project.name)
+        head :no_content
+      end
+
+      private
+
+      def project_params
+        params.require(:project).permit(:name, :slug, :description)
+      end
+    end
+  end
+end

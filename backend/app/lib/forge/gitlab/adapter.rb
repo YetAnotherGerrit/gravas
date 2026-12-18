@@ -1,13 +1,16 @@
 module Forge
   module Gitlab
     # gitlab.com or a self-hosted GitLab, via an OAuth application registered by
-    # the instance admin. Access tokens expire after 2 hours; uses PKCE.
+    # the instance admin (PKCE, 2 h tokens). GitLab has no app installations, so
+    # a repository is read with the token of the project admin who connected it.
     class Adapter < Forge::Base
-      def authorize_url(redirect_uri:, state:, code_challenge: nil)
-        query = {
-          client_id: instance.client_id, redirect_uri:, response_type: "code", state:,
-          scope: instance.scopes.presence || ForgeInstance::GITLAB_DEFAULT_SCOPES
-        }
+      MAINTAINER = 40
+
+      # --- Login ---------------------------------------------------------------
+
+      def authorize_url(redirect_uri:, state:, code_challenge: nil, extra_scopes: [])
+        scopes = (instance.scopes.presence || ForgeInstance::GITLAB_DEFAULT_SCOPES).split | extra_scopes
+        query = { client_id: instance.client_id, redirect_uri:, response_type: "code", state:, scope: scopes.join(" ") }
         query.merge!(code_challenge:, code_challenge_method: "S256") if code_challenge
         "#{instance.base_url}/oauth/authorize?#{query.to_query}"
       end
@@ -26,18 +29,89 @@ module Forge
       end
 
       def fetch_profile(access_token)
-        user = request(:get, http("#{instance.api_url}/"), "user", {}, bearer(access_token))
+        user = request(:get, api(access_token), "user")
         Forge::Profile.new(
-          uid: user.fetch("id").to_s,
-          login: user.fetch("username"),
-          name: user["name"].presence,
-          avatar_url: user["avatar_url"],
-          account_created_at: parse_time(user["created_at"])
+          uid: user.fetch("id").to_s, login: user.fetch("username"), name: user["name"].presence,
+          avatar_url: user["avatar_url"], account_created_at: parse_time(user["created_at"])
         )
       end
 
-      def pkce?
-        true
+      def pkce? = true
+
+      # --- Repositories ------------------------------------------------------
+
+      # Projects where the user is at least Maintainer (can manage webhooks).
+      def list_repositories(identity, query: nil)
+        params = { membership: true, min_access_level: MAINTAINER, per_page: 100, order_by: "path", sort: "asc", simple: false }
+        params[:search] = query if query.present?
+        request(:get, api(identity.fresh_access_token!), "projects", params).map { repo_info(it) }
+      end
+
+      def fetch_repository(identity, full_path)
+        repo_info(request(:get, api(identity.fresh_access_token!), "projects/#{ERB::Util.url_encode(full_path)}"))
+      end
+
+      def prepare_repository(repository)
+        raise Forge::NotAccessible, "#{repository.full_path} needs a connected GitLab account" unless repository.connected_by
+      end
+
+      # --- Issues ------------------------------------------------------------
+
+      def list_issues(repository, since: nil, etag: nil)
+        params = { scope: "all", order_by: "updated_at", sort: "asc", per_page: 100, with_labels_details: true }
+        params[:updated_after] = since.utc.iso8601 if since
+        issues = []
+        each_page(repo_api(repository), "projects/#{repository.forge_repo_id}/issues", params, {}) do |response|
+          issues.concat(response.body.map { Mapper.issue(it) })
+        end
+        Forge::IssuePage.new(issues:, etag: nil, not_modified: false)
+      end
+
+      def fetch_issue(repository, number)
+        Mapper.issue(request(:get, repo_api(repository), "projects/#{repository.forge_repo_id}/issues/#{number.to_i}",
+          with_labels_details: true))
+      end
+
+      # --- Webhooks ------------------------------------------------------------
+
+      def manages_webhooks?(identity)
+        identity&.scopes.to_s.split.include?("api")
+      end
+
+      def create_webhook(repository, url:, secret:)
+        hook = request(:post, repo_api(repository), "projects/#{repository.forge_repo_id}/hooks",
+          { url:, token: secret, issues_events: true, confidential_issues_events: false,
+            push_events: false, enable_ssl_verification: true }.to_json, { "Content-Type" => "application/json" })
+        hook.fetch("id").to_s
+      end
+
+      def delete_webhook(repository)
+        return unless repository.webhook_id
+        call(:delete, repo_api(repository), "projects/#{repository.forge_repo_id}/hooks/#{repository.webhook_id}")
+      rescue Forge::NotAccessible
+        nil # already gone
+      end
+
+      private
+
+      def api(token)
+        http("#{instance.api_url}/", bearer(token))
+      end
+
+      def repo_api(repository)
+        identity = repository.connected_by
+        raise Forge::NotAccessible, "#{repository.full_path} has no connected GitLab account" unless identity
+        api(identity.fresh_access_token!)
+      end
+
+      def repo_info(project)
+        access = [ project.dig("permissions", "project_access", "access_level"),
+                   project.dig("permissions", "group_access", "access_level") ].compact.max.to_i
+        Forge::RepoInfo.new(
+          forge_repo_id: project.fetch("id").to_s, full_path: project.fetch("path_with_namespace"),
+          html_url: project.fetch("web_url"), private: project["visibility"] != "public",
+          admin: access >= MAINTAINER, description: project["description"]
+        )
       end
     end
   end

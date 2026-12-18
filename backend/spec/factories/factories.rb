@@ -30,6 +30,34 @@ FactoryBot.define do
     end
   end
 
+  factory :project do
+    sequence(:name) { |n| "Project #{n}" }
+  end
+
+  factory :repository do
+    forge_instance { ForgeInstance.find_by(base_url: "https://github.com") || association(:forge_instance) }
+    sequence(:forge_repo_id) { |n| (5000 + n).to_s }
+    sequence(:full_path) { |n| "acme/repo#{n}" }
+    html_url { "https://github.com/#{full_path}" }
+    installation_id { 77 }
+  end
+
+  factory :issue do
+    repository
+    sequence(:forge_issue_id) { |n| (90_000 + n).to_s }
+    sequence(:number) { |n| n }
+    sequence(:title) { |n| "Issue #{n}" }
+    state { "open" }
+    html_url { "https://github.com/acme/app/issues/#{number}" }
+    forge_updated_at { Time.current }
+  end
+
+  factory :board do
+    project
+    sequence(:name) { |n| "Board #{n}" }
+    prompt { "Which should we tackle first?" }
+  end
+
   factory :identity do
     user
     forge_instance

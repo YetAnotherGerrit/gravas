@@ -12,6 +12,8 @@ class AuthController < ApplicationController
   # POST /auth/:forge_instance_id   (form post from the SPA, CSRF-protected)
   #   link=1        attach the account to the logged-in user
   #   return_to=/x  SPA path to return to
+  #   scope=api     (GitLab, with link=1) also ask for write access, used by
+  #                 project admins so Gravas can create webhooks
   def start
     forge = ForgeInstance.enabled.find_by(id: params[:forge_instance_id])
     return redirect_to("/login?error=unknown_forge") unless forge
@@ -26,7 +28,8 @@ class AuthController < ApplicationController
     }
 
     challenge = verifier && Base64.urlsafe_encode64(OpenSSL::Digest::SHA256.digest(verifier), padding: false)
-    redirect_to adapter.authorize_url(redirect_uri: oauth_callback_url, state:, code_challenge: challenge),
+    extra_scopes = current_user && params[:scope] == "api" && forge.gitlab? ? [ "api" ] : []
+    redirect_to adapter.authorize_url(redirect_uri: oauth_callback_url, state:, code_challenge: challenge, extra_scopes:),
       allow_other_host: true
   end
 

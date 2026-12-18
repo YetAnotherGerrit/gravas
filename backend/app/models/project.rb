@@ -1,0 +1,28 @@
+class Project < ApplicationRecord
+  belongs_to :created_by, class_name: "User", optional: true
+  has_many :project_repositories, dependent: :destroy
+  has_many :repositories, through: :project_repositories
+  has_many :memberships, class_name: "ProjectMembership", dependent: :destroy
+  has_many :admins, -> { merge(ProjectMembership.admins) }, through: :memberships, source: :user
+  has_many :boards, dependent: :destroy
+
+  normalizes :slug, with: ->(s) { s.to_s.strip.downcase }
+
+  validates :name, presence: true, length: { maximum: 100 }
+  validates :slug, presence: true, uniqueness: true, length: { maximum: 60 },
+    format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/ }, exclusion: { in: %w[new] }
+  validates :description, length: { maximum: 2000 }
+
+  before_validation { self.slug = name.to_s.parameterize.first(60).delete_suffix("-") if slug.blank? }
+
+  def to_param = slug
+
+  def admin?(user)
+    return false unless user
+    user.instance_admin? || memberships.admins.exists?(user_id: user.id)
+  end
+
+  def issues
+    Issue.where(repository_id: project_repositories.select(:repository_id))
+  end
+end
