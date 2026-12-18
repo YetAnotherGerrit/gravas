@@ -1,0 +1,26 @@
+source "https://rubygems.org"
+
+ruby file: ".ruby-version"
+
+gem "rails", "~> 8.1.4"
+gem "pg", "~> 1.6"
+gem "puma", ">= 6.0"
+gem "tzinfo-data", platforms: %i[ windows jruby ]
+
+# Database-backed adapters for Rails.cache, Active Job and Action Cable (no Redis).
+gem "solid_cache"
+gem "solid_queue"
+gem "solid_cable"
+
+gem "bootsnap", require: false
+
+# HTTP asset caching/compression in front of Puma; serves the Vue build from public/.
+gem "thruster", require: false
+
+group :development, :test do
+  gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
+  gem "rspec-rails", "~> 8.0"
+  gem "bundler-audit", require: false
+  gem "brakeman", require: false
+  gem "rubocop-rails-omakase", require: false
+end

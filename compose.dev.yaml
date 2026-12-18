@@ -1,0 +1,63 @@
+# Development environment: no Ruby or Node needed on the host.
+#
+#   docker compose -f compose.dev.yaml up            # Postgres + Rails (:3000) + Vite (:5173)
+#   docker compose -f compose.dev.yaml run --rm backend bin/rspec
+#   docker compose -f compose.dev.yaml run --rm frontend npm test
+#
+# Open http://localhost:5173 (Vite proxies /api and /up to Rails).
+# For the production-like stack (Traefik, replicas, migrate job) see deploy/.
+
+name: gravas-dev
+
+x-user: &user "${UID:-1000}:${GID:-1000}"
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: gravas
+      POSTGRES_PASSWORD: gravas
+      POSTGRES_DB: gravas_development
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gravas"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    image: ruby:3.4
+    user: *user
+    working_dir: /app/backend
+    command: bash -c "bundle check || bundle install && bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    environment:
+      HOME: /tmp
+      BUNDLE_PATH: vendor/bundle
+      DB_HOST: postgres
+      DB_USER: gravas
+      DB_PASSWORD: gravas
+      SOLID_QUEUE_IN_PUMA: "1"
+    volumes:
+      - .:/app:z
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    image: node:22
+    user: *user
+    working_dir: /app/frontend
+    command: bash -c "npm ci && npm run dev -- --host 0.0.0.0"
+    environment:
+      HOME: /tmp
+      VITE_PROXY_TARGET: http://backend:3000
+    volumes:
+      - .:/app:z
+    ports:
+      - "5173:5173"
+
+volumes:
+  pgdata:

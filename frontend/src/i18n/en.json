@@ -1,0 +1,35 @@
+{
+  "app": {
+    "name": "Gravas",
+    "tagline": "What matters? Rank your backlog together, one matchup at a time.",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "home": "Home"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "de": "Deutsch"
+  },
+  "home": {
+    "title": "Welcome to Gravas",
+    "intro": "Gravas helps maintainers prioritize issues by asking the people who matter a simple question: which of these two should we tackle first?",
+    "status": "Instance status",
+    "version": "Version",
+    "database": "Database",
+    "ok": "OK",
+    "unavailable": "Unavailable",
+    "loading": "Checking…",
+    "error": "The server could not be reached."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the start page"
+  },
+  "footer": {
+    "license": "Free software under the AGPL-3.0.",
+    "source": "Source code"
+  }
+}

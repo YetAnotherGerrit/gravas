@@ -1,0 +1,42 @@
+# Local overrides, loaded automatically by a plain `docker compose up` in deploy/:
+# builds the image from this checkout and serves plain HTTP on http://localhost
+# (no ACME). Production: always pass `-f compose.yaml` to skip this file.
+
+x-build: &build
+  image: gravas:dev
+  build:
+    context: ..
+    dockerfile: Dockerfile
+    args:
+      GRAVAS_VERSION: dev
+
+services:
+  traefik:
+    command:
+      - --ping=true
+      - --log.format=json
+      - --accesslog=true
+      - --accesslog.format=json
+      - --entrypoints.web.address=:80
+      - --providers.docker.endpoint=tcp://socket-proxy:2375
+      - --providers.docker.exposedByDefault=false
+      - --providers.docker.network=${GRAVAS_PUBLIC_NETWORK:-gravas-public}
+    ports: !override
+      - "${HTTP_PORT:-80}:80"
+
+  migrate:
+    <<: *build
+    environment:
+      GRAVAS_HTTPS: "false"
+
+  web:
+    <<: *build
+    environment:
+      GRAVAS_HTTPS: "false"
+    labels:
+      traefik.http.routers.gravas.entrypoints: web
+
+  jobs:
+    <<: *build
+    environment:
+      GRAVAS_HTTPS: "false"

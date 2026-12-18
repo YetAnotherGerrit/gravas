@@ -1,0 +1,35 @@
+{
+  "app": {
+    "name": "Gravas",
+    "tagline": "Was ist wichtig? Priorisiert euer Backlog gemeinsam, ein Duell nach dem anderen.",
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "nav": {
+    "main": "Hauptnavigation",
+    "home": "Start"
+  },
+  "language": {
+    "label": "Sprache",
+    "en": "English",
+    "de": "Deutsch"
+  },
+  "home": {
+    "title": "Willkommen bei Gravas",
+    "intro": "Gravas hilft Maintainern, Issues zu priorisieren, indem es den Menschen, auf die es ankommt, eine einfache Frage stellt: Welches der beiden sollten wir zuerst angehen?",
+    "status": "Status der Instanz",
+    "version": "Version",
+    "database": "Datenbank",
+    "ok": "OK",
+    "unavailable": "Nicht erreichbar",
+    "loading": "Wird geprüft …",
+    "error": "Der Server ist nicht erreichbar."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "back": "Zurück zur Startseite"
+  },
+  "footer": {
+    "license": "Freie Software unter der AGPL-3.0.",
+    "source": "Quellcode"
+  }
+}

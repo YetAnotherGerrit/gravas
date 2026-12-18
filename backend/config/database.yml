@@ -1,0 +1,24 @@
+# One PostgreSQL database holds the app tables and the Solid Queue / Cache / Cable
+# tables. Connection settings come from the environment (see deploy/.env.example):
+#   DATABASE_URL, or DB_HOST / DB_PORT / DB_USER / DB_PASSWORD / DB_NAME.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
+  username: <%= ENV.fetch("DB_USER", "gravas") %>
+  password: <%= ENV["DB_PASSWORD"] %>
+  # Puma threads + Solid Queue threads share this pool.
+  max_connections: <%= ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 5).to_i + 5 } %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("DB_NAME", "gravas_development") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("DB_NAME_TEST", "gravas_test") %>
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("DB_NAME", "gravas") %>

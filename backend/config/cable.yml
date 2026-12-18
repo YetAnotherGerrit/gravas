@@ -1,0 +1,11 @@
+# Realtime is not used in v1 (polling only). Solid Cable shares the primary database.
+development:
+  adapter: async
+
+test:
+  adapter: test
+
+production:
+  adapter: solid_cable
+  polling_interval: 0.1.seconds
+  message_retention: 1.day

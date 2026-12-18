@@ -1,0 +1,6 @@
+en:
+  gravas:
+    name: "Gravas"
+    errors:
+      not_found: "Not found."
+      spa_missing: "The web interface has not been built. Run `npm run build` in frontend/ or use the Vite dev server."

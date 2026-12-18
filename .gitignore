@@ -1,0 +1,26 @@
+# Ruby / Rails
+backend/vendor/bundle/
+backend/.bundle/
+backend/log/*
+!backend/log/.keep
+backend/tmp/*
+!backend/tmp/.keep
+backend/config/master.key
+backend/config/*.key
+backend/spa/
+
+# Node / Vite (see also frontend/.gitignore)
+node_modules/
+frontend/dist/
+
+# Deployment secrets and local settings
+deploy/secrets/
+deploy/.env
+.env
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+*.swp

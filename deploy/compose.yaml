@@ -1,0 +1,228 @@
+# Gravas production stack. Works with both:
+#
+#   docker compose -f compose.yaml up -d                      # single host
+#   docker compose -f compose.yaml up -d --scale web=4        # more web replicas
+#   TRAEFIK_PROVIDER=swarm docker stack deploy -c compose.yaml gravas   # Swarm
+#
+# Use `-f compose.yaml` in production: a plain `docker compose up` also loads
+# compose.override.yaml, which builds a local image and serves plain HTTP.
+# Configuration: copy .env.example to .env; create secrets with ./generate-secrets.sh.
+# Swarm: `docker stack deploy` does not read .env; export the variables first,
+# e.g. `set -a; . ./.env; set +a`.
+#
+# This file deliberately has no `container_name` and no `build:` (Swarm-compatible).
+
+x-app: &app
+  image: ${GRAVAS_IMAGE:-ghcr.io/yetanothergerrit/gravas}:${GRAVAS_TAG:-latest}
+  environment: &app-env
+    RAILS_ENV: production
+    GRAVAS_HOST: ${GRAVAS_HOST:?GRAVAS_HOST must be set, see .env.example}
+    GRAVAS_HTTPS: ${GRAVAS_HTTPS:-true}
+    GRAVAS_INSTANCE_ADMINS: ${GRAVAS_INSTANCE_ADMINS:-}
+    GRAVAS_SOURCE_URL: ${GRAVAS_SOURCE_URL:-https://github.com/YetAnotherGerrit/gravas}
+    RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+    RAILS_MAX_THREADS: ${RAILS_MAX_THREADS:-5}
+    DB_HOST: ${DB_HOST:-postgres}
+    DB_PORT: ${DB_PORT:-5432}
+    DB_USER: ${DB_USER:-gravas}
+    DB_NAME: ${DB_NAME:-gravas}
+    DB_PASSWORD_FILE: /run/secrets/db_password
+    SECRET_KEY_BASE_FILE: /run/secrets/secret_key_base
+    GRAVAS_HMAC_KEY_FILE: /run/secrets/gravas_hmac_key
+  secrets:
+    - db_password
+    - secret_key_base
+    - gravas_hmac_key
+
+# Router, service and middlewares for the web replicas. Applied both as container
+# labels (docker provider) and as service labels (swarm provider, deploy.labels).
+x-web-labels: &web-labels
+  traefik.enable: "true"
+  traefik.http.routers.gravas.rule: Host(`${GRAVAS_HOST}`)
+  traefik.http.routers.gravas.entrypoints: websecure
+  traefik.http.routers.gravas.middlewares: gravas-headers,gravas-ratelimit,gravas-inflight,gravas-body,gravas-retry
+  traefik.http.services.gravas.loadbalancer.server.port: "8080"
+  traefik.http.services.gravas.loadbalancer.healthcheck.path: /up
+  traefik.http.services.gravas.loadbalancer.healthcheck.interval: 5s
+  traefik.http.services.gravas.loadbalancer.healthcheck.timeout: 2s
+  # Security headers (the app adds its own CSP).
+  traefik.http.middlewares.gravas-headers.headers.stsSeconds: "31536000"
+  traefik.http.middlewares.gravas-headers.headers.stsIncludeSubdomains: "true"
+  traefik.http.middlewares.gravas-headers.headers.contentTypeNosniff: "true"
+  traefik.http.middlewares.gravas-headers.headers.frameDeny: "true"
+  traefik.http.middlewares.gravas-headers.headers.referrerPolicy: strict-origin-when-cross-origin
+  traefik.http.middlewares.gravas-headers.headers.permissionsPolicy: camera=(), microphone=(), geolocation=()
+  # Coarse per-IP limits; finer per-user/per-endpoint limits live in the app.
+  traefik.http.middlewares.gravas-ratelimit.ratelimit.average: ${TRAEFIK_RATE_AVERAGE:-50}
+  traefik.http.middlewares.gravas-ratelimit.ratelimit.burst: ${TRAEFIK_RATE_BURST:-100}
+  traefik.http.middlewares.gravas-ratelimit.ratelimit.period: 1s
+  traefik.http.middlewares.gravas-inflight.inflightreq.amount: ${TRAEFIK_INFLIGHT_PER_IP:-50}
+  # Webhook payloads can be large; everything else is small JSON.
+  traefik.http.middlewares.gravas-body.buffering.maxRequestBodyBytes: "26214400"
+  # Retries requests that never reached a replica (e.g. one is restarting).
+  traefik.http.middlewares.gravas-retry.retry.attempts: "2"
+  traefik.http.middlewares.gravas-retry.retry.initialInterval: 100ms
+
+services:
+  traefik:
+    image: traefik:v3.8
+    restart: unless-stopped
+    command:
+      - --ping=true
+      - --log.format=json
+      - --accesslog=true
+      - --accesslog.format=json
+      - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls.certresolver=le
+      - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=30s
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:-}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.tlschallenge=true
+      - --certificatesresolvers.le.acme.caserver=${ACME_CA_SERVER:-https://acme-v02.api.letsencrypt.org/directory}
+      # docker (single host / compose) or swarm (docker stack deploy).
+      - --providers.${TRAEFIK_PROVIDER:-docker}.endpoint=tcp://socket-proxy:2375
+      - --providers.${TRAEFIK_PROVIDER:-docker}.exposedByDefault=false
+      - --providers.${TRAEFIK_PROVIDER:-docker}.network=${GRAVAS_PUBLIC_NETWORK:-gravas-public}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - letsencrypt:/letsencrypt
+    networks:
+      - public
+      - socket
+    depends_on:
+      - socket-proxy
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Read-only, filtered access to the Docker API, so Traefik never sees the raw socket.
+  socket-proxy:
+    image: ghcr.io/tecnativa/docker-socket-proxy:v0.4.2
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      NETWORKS: 1
+      SERVICES: 1
+      TASKS: 1
+      NODES: 1
+      INFO: 1
+      POST: 0
+    volumes:
+      - ${DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock:ro
+    # Needed on SELinux hosts (Fedora, RHEL) to read the socket; ignored by Swarm.
+    security_opt:
+      - label=disable
+    networks:
+      - socket
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+
+  # One-shot: create or migrate the database, then exit.
+  migrate:
+    <<: *app
+    command: ["./bin/rails", "db:prepare"]
+    healthcheck:
+      disable: true
+    networks:
+      - backend
+    depends_on:
+      - postgres
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 20
+
+  web:
+    <<: *app
+    # Image default CMD: Thruster (:8080) -> Puma (:3000).
+    networks:
+      - backend
+      - public
+    labels: *web-labels
+    # Ordering is enforced by the entrypoint (gravas:wait_for_migrations), which
+    # also works on Swarm where depends_on is ignored.
+    depends_on:
+      - migrate
+    deploy:
+      replicas: ${WEB_REPLICAS:-2}
+      labels: *web-labels
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+      restart_policy:
+        condition: any
+        delay: 2s
+
+  # Solid Queue: workers, dispatcher and recurring scheduler (safe across replicas).
+  jobs:
+    <<: *app
+    command: ["./bin/jobs"]
+    healthcheck:
+      disable: true
+    networks:
+      - backend
+    # Ordering is enforced by the entrypoint (gravas:wait_for_migrations), which
+    # also works on Swarm where depends_on is ignored.
+    depends_on:
+      - migrate
+    deploy:
+      replicas: ${JOB_REPLICAS:-1}
+      restart_policy:
+        condition: any
+        delay: 2s
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-gravas}
+      POSTGRES_DB: ${DB_NAME:-gravas}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    command: ["postgres", "-c", "max_connections=${POSTGRES_MAX_CONNECTIONS:-200}"]
+    secrets:
+      - db_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      placement:
+        constraints:
+          - node.role == manager
+
+networks:
+  # Traefik <-> web replicas. Fixed name so Traefik can find it in both modes.
+  public:
+    name: ${GRAVAS_PUBLIC_NETWORK:-gravas-public}
+  backend:
+  socket:
+    internal: true
+
+volumes:
+  pgdata:
+  letsencrypt:
+
+secrets:
+  db_password:
+    file: ${GRAVAS_SECRETS_DIR:-./secrets}/db_password
+  secret_key_base:
+    file: ${GRAVAS_SECRETS_DIR:-./secrets}/secret_key_base
+  gravas_hmac_key:
+    file: ${GRAVAS_SECRETS_DIR:-./secrets}/gravas_hmac_key

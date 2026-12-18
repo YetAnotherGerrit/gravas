@@ -1,0 +1,14 @@
+#!/usr/bin/env ruby
+# Container healthcheck without curl: GET /up on the local Thruster port.
+require "net/http"
+
+port = ENV.fetch("HTTP_PORT", "8080")
+begin
+  response = Net::HTTP.start("127.0.0.1", port, open_timeout: 2, read_timeout: 2) do |http|
+    http.get("/up", "Host" => "localhost")
+  end
+  exit(response.is_a?(Net::HTTPSuccess) ? 0 : 1)
+rescue StandardError => e
+  warn "healthcheck: #{e.class}: #{e.message}"
+  exit 1
+end
