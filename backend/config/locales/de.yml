@@ -23,6 +23,9 @@ de:
       not_found: "Nicht gefunden."
       spa_missing: "Die Weboberfläche wurde nicht gebaut. Führe `npm run build` in frontend/ aus oder nutze den Vite-Dev-Server."
   activerecord:
+    attributes:
+      board:
+        writeback: "Rückschreiben"
     errors:
       models:
         forge_instance:

@@ -12,6 +12,7 @@ class Board < ApplicationRecord
   has_many :exclusions, class_name: "BoardExclusion", dependent: :delete_all
   has_many :rating_snapshots, dependent: :delete_all
   has_many :config_versions, class_name: "BoardConfigVersion", dependent: :delete_all
+  has_many :writeback_states, dependent: :delete_all
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :algorithm, inclusion: { in: Ranking::ALGORITHMS.keys }
@@ -20,10 +21,14 @@ class Board < ApplicationRecord
   validates :decay_half_life_days, numericality: { only_integer: true, in: 1..3650 }, allow_nil: true
   validate :filter_is_valid
   validate :algo_params_are_valid
+  validate { writeback_config.errors.each { errors.add(:writeback, it) } }
 
   before_validation :normalize_filter
+  before_validation { self.writeback = WritebackConfig.normalize(writeback) }
   before_validation { self.algo_params = algo_params.to_h.slice(*Ranking::ALGORITHMS.fetch(algorithm, {}).keys) }
   before_destroy { update_columns(live_snapshot_id: nil) }
+  # Labels and field values the board wrote stay behind otherwise.
+  before_destroy(prepend: true) { Writeback.enqueue_cleanup(writeback_states) }
 
   # Boards whose ranking should be recomputed soon. Only boards without a
   # pending request are enqueued, so bursts of votes coalesce into one run.
@@ -99,6 +104,8 @@ class Board < ApplicationRecord
     else project.admin?(user)
     end
   end
+
+  def writeback_config = WritebackConfig.new(self)
 
   def ranking_public?
     visibility == "public" && !private_issues?

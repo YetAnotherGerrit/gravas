@@ -55,6 +55,8 @@ Rails.application.routes.draw do
             get :versions, on: :member
             post "versions/:number/revert", on: :member, action: :revert, as: :revert
             post :ranking_preview, on: :member
+            post :writeback, on: :member
+            get :writeback_options, on: :member
             resources :exclusions, only: %i[create destroy], param: :issue_id
             resource :ranking, only: :show
             resource :matchup, only: :show do

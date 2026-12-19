@@ -181,6 +181,41 @@ export interface Board {
   can_vote: boolean
   vote_blocked_reason: VoteBlockedReason | null
   can_view_ranking: boolean
+  // Project admins only:
+  writeback?: WritebackSettings
+  writeback_ran_at?: string | null
+  writeback_error?: string | null
+}
+
+export type WritebackCadence = 'hourly' | 'daily' | 'weekly'
+
+export interface WritebackBucket {
+  top: number | string
+  name: string
+}
+
+export interface WritebackSettings {
+  enabled: boolean
+  cadence: WritebackCadence
+  labels: WritebackBucket[]
+  rank_field: string | null
+  rating_field: string | null
+}
+
+export function emptyWriteback(): WritebackSettings {
+  return { enabled: false, cadence: 'daily', labels: [], rank_field: null, rating_field: null }
+}
+
+export interface WritebackOptions {
+  repositories: {
+    full_path: string
+    forge: string
+    labels: boolean
+    fields: boolean
+    reason: string | null
+    error: string | null
+  }[]
+  number_fields: { name: string; repositories: string[] }[]
 }
 
 export type Algorithm = 'elo' | 'glicko2' | 'bradley_terry' | 'weng_lin'

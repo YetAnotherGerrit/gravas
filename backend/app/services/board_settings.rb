@@ -16,6 +16,8 @@ class BoardSettings
     BoardMaterializer.new(@board).call if new_board || @board.saved_change_to_filter?
     Board.request_recompute(@board.id, wait: 0) if !new_board && @board.saved_changes.keys.intersect?(Board::RANKING_FIELDS)
     BoardConfigVersion.record!(@board, user: @user, reverted_from:)
+    # New write-back settings apply right away (also cleaning up when off).
+    WritebackJob.perform_later(@board.id) if !new_board && @board.saved_change_to_writeback?
     true
   end
 

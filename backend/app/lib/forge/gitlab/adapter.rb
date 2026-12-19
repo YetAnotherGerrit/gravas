@@ -72,6 +72,26 @@ module Forge
           with_labels_details: true))
       end
 
+      # --- Write-back ----------------------------------------------------------
+
+      # Labels only (GitLab custom fields are a paid feature); writing needs
+      # the `api` scope of the account that connected the repository.
+      def writeback_support(repository)
+        return { labels: true, fields: false, reason: nil } if manages_webhooks?(repository.connected_by)
+
+        { labels: false, fields: false, reason: "api_scope_required" }
+      end
+
+      def ensure_label(repository, name, color)
+        request(:post, repo_api(repository), "projects/#{repository.forge_repo_id}/labels",
+          { name:, color: "##{color}" }.to_json, { "Content-Type" => "application/json" })
+      rescue Forge::RequestError => e
+        raise unless e.status == 409 # already exists
+      end
+
+      def add_issue_label(repository, number, name) = update_labels(repository, number, add_labels: name)
+      def remove_issue_label(repository, number, name) = update_labels(repository, number, remove_labels: name)
+
       # --- Roles ---------------------------------------------------------------
 
       # GitLab access levels: 50 Owner, 40 Maintainer, 30 Developer,
@@ -123,6 +143,11 @@ module Forge
         identity = repository.connected_by
         raise Forge::NotAccessible, "#{repository.full_path} has no connected GitLab account" unless identity
         api(identity.fresh_access_token!)
+      end
+
+      def update_labels(repository, number, change)
+        request(:put, repo_api(repository), "projects/#{repository.forge_repo_id}/issues/#{number.to_i}",
+          change.to_json, { "Content-Type" => "application/json" })
       end
 
       def repo_info(project)

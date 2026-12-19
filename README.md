@@ -11,10 +11,11 @@ Each ranking is a deterministic replay of an immutable vote log, so you can
 change the algorithm, vote weights or decay afterwards and every ranking
 follows.
 
-> **Status:** early development. Milestones 1–6 are done: skeleton; login,
+> **Status:** early development. Milestones 1–7 are done: skeleton; login,
 > forges, setup wizard and instance admin; projects, repository sync and boards
 > with filters; voting; rankings with weights and visibility rules; admin tools
-> (ranking preview and settings history, voter rules, audit and voiding votes).
+> (ranking preview and settings history, voter rules, audit and voiding votes);
+> write-back of rankings to the forge.
 
 ## Repository layout
 
@@ -218,6 +219,28 @@ project admins and to users with at least read access to that repository on
 the forge. Each board's ranking is visible to everyone (also without login),
 to everyone who can vote on the board, or to project admins only. Rankings of
 boards with private issues are never public.
+
+### Write-back
+
+Each board can write its ranking back to the forge (board settings →
+**Write-back**). Gravas sends only changes, hourly, daily (default) or weekly,
+or right away with **Write now**:
+
+- **Rank-bucket labels:** a list such as "top 10 → `Bugs: top 10`, top 30 →
+  `Bugs: top 30`". Each open issue gets the label of the best bucket its rank
+  falls into. Label names are unique across a project's boards, since an issue
+  can be on several boards. Missing labels are created. Works on GitHub and on
+  GitLab (there it needs the `api` scope, granted from the repository picker).
+- **Issue fields (GitHub):** number fields of the repository owner (Settings →
+  Issue fields, for organizations and personal accounts) receive the issue's
+  rank and/or its rating (the rounded score). Create one field per board; a
+  field can be used by one board only.
+
+When an issue leaves the board (closed, filtered out, excluded), when
+write-back is turned off or when the board is deleted, Gravas removes its
+labels and clears its field values. The GitHub App needs **Issues: write**,
+which new apps request; problems (e.g. a missing field) are shown in the board
+settings.
 
 ### Configuration
 

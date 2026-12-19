@@ -44,6 +44,24 @@ module Forge
     # RepositoryPermission::ROLES ("none" when the forge says no access).
     def repository_role(repository, identity) = raise(NotImplementedError)
 
+    # --- Write-back --------------------------------------------------------
+
+    # What Gravas can write to the repository's issues:
+    # { labels: bool, fields: bool, reason: nil or an error code }.
+    def writeback_support(_repository) = { labels: false, fields: false, reason: "unsupported" }
+
+    # Creates the label in the repository unless it exists.
+    def ensure_label(repository, name, color) = raise(NotImplementedError)
+    def add_issue_label(repository, number, name) = raise(NotImplementedError)
+    def remove_issue_label(repository, number, name) = raise(NotImplementedError)
+
+    # Number issue fields available to the repository's issues: name => id.
+    def number_fields(_repository) = {}
+    # Forge ids of the given issues, for field writes: number => id.
+    def issue_node_ids(repository, numbers) = raise(NotImplementedError)
+    # Sets (number) or clears (nil) field values: { field_id => value }.
+    def set_issue_fields(repository, node_id, values) = raise(NotImplementedError)
+
     private
 
     def http(base_url, headers = {})

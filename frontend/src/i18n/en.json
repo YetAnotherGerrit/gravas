@@ -366,7 +366,8 @@
         "algorithm": "algorithm",
         "algo_params": "algorithm parameters",
         "decay_half_life_days": "half-life",
-        "visibility": "ranking visibility"
+        "visibility": "ranking visibility",
+        "writeback": "write-back"
       }
     }
   },
@@ -488,5 +489,40 @@
       "login_required": "—",
       "not_visible": "—"
     }
+  },
+  "writeback": {
+    "title": "Write-back",
+    "intro": "Writes this board's ranking to the issues on the forge: a label for the rank bucket and, on GitHub, number issue fields for the rank and the rating. Gravas sends only changes and removes what it wrote when an issue leaves the board (closed, filtered out, excluded) or write-back is turned off.",
+    "enabled": "Write the ranking back to the forge",
+    "cadence": "How often",
+    "cadenceHelp": "Rank changes are collected and written at this interval, which keeps issue timelines and notifications calm.",
+    "cadences": {
+      "hourly": "Hourly",
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "labels": "Rank-bucket labels",
+    "labelsHelp": "Each open issue gets the label of the best bucket its rank falls into; issues ranked lower get none. Label names must name the board, since an issue can be on several boards. Missing labels are created.",
+    "top": "Top",
+    "labelName": "Label",
+    "remove": "Remove",
+    "addBucket": "Add bucket",
+    "suggestedName": "{board}: top {top}",
+    "fields": "Issue fields (GitHub)",
+    "fieldsHelp": "Number fields of the repository owner (Settings → Issue fields). Create one field per board; a field can be used by one board only.",
+    "rank_field": "Field for the rank",
+    "rating_field": "Field for the rating (score)",
+    "noField": "— none —",
+    "noFields": "The repositories' owners have no number issue fields yet.",
+    "optionsFailed": "The forge could not be asked which fields exist.",
+    "reasons": {
+      "app_not_installed": "the GitHub App is not installed",
+      "api_scope_required": "grant GitLab write access (api) in the repository picker",
+      "unsupported": "not supported"
+    },
+    "lastRun": "Last written {when}.",
+    "neverRun": "Not written yet.",
+    "writeNow": "Write now",
+    "started": "Started. This can take a few minutes."
   }
 }

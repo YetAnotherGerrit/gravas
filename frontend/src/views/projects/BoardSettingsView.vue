@@ -6,6 +6,8 @@ import { useI18n } from 'vue-i18n'
 import { ApiError, api } from '@/api/client'
 import {
   emptyFilter,
+  emptyWriteback,
+  type WritebackSettings,
   type Algorithm,
   type Board,
   type BoardFilter,
@@ -17,6 +19,7 @@ import { ALGORITHMS, ALGORITHM_PARAMS } from '@/lib/algorithms'
 import { decayHint } from '@/lib/decay'
 import BoardHistory from '@/components/BoardHistory.vue'
 import RankingPreviewPanel from '@/components/RankingPreviewPanel.vue'
+import WritebackSettingsCard from '@/components/WritebackSettings.vue'
 import FilterBuilder from '@/components/FilterBuilder.vue'
 import FormField from '@/components/FormField.vue'
 import IssueRow from '@/components/IssueRow.vue'
@@ -38,6 +41,11 @@ const form = reactive({
 const algoParams = reactive<Record<string, string>>({})
 const paramSpecs = computed(() => ALGORITHM_PARAMS[form.algorithm])
 const filter = ref<BoardFilter>(emptyFilter())
+const writeback = ref<WritebackSettings>(emptyWriteback())
+const writebackRun = ref<{ ranAt: string | null; error: string | null }>({
+  ranAt: null,
+  error: null,
+})
 const facets = ref<Facets | null>(null)
 const preview = ref<{ count: number; sample: Issue[] } | null>(null)
 const excluded = ref<Issue[]>([])
@@ -68,6 +76,11 @@ async function load() {
       })
       for (const [key, value] of Object.entries(board.algo_params)) algoParams[key] = String(value)
       filter.value = board.filter
+      writeback.value = board.writeback ?? emptyWriteback()
+      writebackRun.value = {
+        ranAt: board.writeback_ran_at ?? null,
+        error: board.writeback_error ?? null,
+      }
       await loadExcluded()
     }
     loaded.value = true
@@ -112,7 +125,8 @@ function proposal() {
   const params = Object.fromEntries(
     paramSpecs.value.map((spec) => [spec.key, algoParams[spec.key] ?? '']),
   )
-  return { ...form, algo_params: params, filter: filter.value }
+  const board = { ...form, algo_params: params, filter: filter.value }
+  return editing.value ? { ...board, writeback: writeback.value } : board
 }
 
 async function save() {
@@ -266,6 +280,16 @@ onMounted(async () => {
       </IssueRow>
       <p v-if="!excluded.length" class="muted">{{ t('board.noExcluded') }}</p>
     </section>
+
+    <WritebackSettingsCard
+      v-if="editing"
+      v-model="writeback"
+      :url="`${base}/${boardId}`"
+      :board-name="form.name"
+      :ran-at="writebackRun.ranAt"
+      :error="writebackRun.error"
+      :errors="errors.writeback"
+    />
 
     <RankingPreviewPanel
       v-if="editing"

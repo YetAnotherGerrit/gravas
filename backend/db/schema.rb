@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230011) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -74,6 +74,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230011) do
     t.datetime "updated_at", null: false
     t.bigint "live_snapshot_id"
     t.datetime "recompute_requested_at"
+    t.datetime "writeback_ran_at"
+    t.text "writeback_error"
     t.index ["project_id"], name: "index_boards_on_project_id"
   end
 
@@ -458,7 +460,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230011) do
     t.index ["project_id", "voter_id", "issue_low_id", "issue_high_id"], name: "index_votes_active_pair", unique: true, where: "((superseded_at IS NULL) AND (voided_at IS NULL))"
     t.index ["voter_id", "created_at"], name: "index_votes_on_voter_id_and_created_at"
     t.check_constraint "issue_low_id < issue_high_id", name: "votes_pair_ordered"
-    t.check_constraint "outcome::text = ANY (ARRAY['low'::character varying, 'high'::character varying, 'tie'::character varying]::text[])", name: "votes_outcome_valid"
+    t.check_constraint "outcome::text = ANY (ARRAY['low'::character varying::text, 'high'::character varying::text, 'tie'::character varying::text])", name: "votes_outcome_valid"
   end
 
   create_table "weight_overrides", force: :cascade do |t|
@@ -470,6 +472,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230011) do
     t.datetime "updated_at", null: false
     t.index ["project_id", "user_id"], name: "index_weight_overrides_on_project_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_weight_overrides_on_user_id"
+  end
+
+  create_table "writeback_states", force: :cascade do |t|
+    t.bigint "board_id", null: false
+    t.bigint "issue_id", null: false
+    t.string "label"
+    t.string "rank_field"
+    t.integer "rank"
+    t.string "rating_field"
+    t.integer "rating"
+    t.string "node_id"
+    t.datetime "updated_at", null: false
+    t.index ["board_id", "issue_id"], name: "index_writeback_states_on_board_id_and_issue_id", unique: true
+    t.index ["issue_id"], name: "index_writeback_states_on_issue_id"
   end
 
   add_foreign_key "audit_events", "users", column: "actor_id"
@@ -518,4 +534,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230011) do
   add_foreign_key "weight_overrides", "projects", on_delete: :cascade
   add_foreign_key "weight_overrides", "users", column: "set_by_id", on_delete: :nullify
   add_foreign_key "weight_overrides", "users", on_delete: :cascade
+  add_foreign_key "writeback_states", "boards", on_delete: :cascade
+  add_foreign_key "writeback_states", "issues", on_delete: :cascade
 end

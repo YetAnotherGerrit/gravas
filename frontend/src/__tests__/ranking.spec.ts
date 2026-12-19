@@ -226,4 +226,115 @@ describe('board settings: ranking', () => {
     await flushPromises()
     expect(reverted).toBe(true)
   })
+
+  it('configures write-back with suggested label names and a field', async () => {
+    let patched: { board: Record<string, unknown> } | undefined
+    let wrote = false
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ user: makeUser(), forges: [github] })],
+      'GET /projects/core/facets': [
+        200,
+        { labels: [], milestones: [], issue_types: [], assignees: [], repositories: [] },
+      ],
+      'GET /projects/core': [
+        200,
+        { project: { slug: 'core', name: 'Core', revote_after_days: null } },
+      ],
+      'GET /projects/core/boards/4': [
+        200,
+        {
+          board: {
+            ...board,
+            writeback: {
+              enabled: false,
+              cadence: 'daily',
+              labels: [],
+              rank_field: null,
+              rating_field: null,
+            },
+            writeback_ran_at: null,
+            writeback_error: 'acme/app: no number field “Old”',
+          },
+        },
+      ],
+      'GET /projects/core/boards/4/issues?excluded=1': [200, { issues: [] }],
+      'GET /projects/core/boards/4/versions': [200, { versions: [] }],
+      'GET /projects/core/boards/4/writeback_options': [
+        200,
+        {
+          repositories: [
+            {
+              full_path: 'acme/app',
+              forge: 'github.com',
+              labels: true,
+              fields: true,
+              reason: null,
+              error: null,
+            },
+            {
+              full_path: 'g/p',
+              forge: 'gitlab.example.org',
+              labels: false,
+              fields: false,
+              reason: 'api_scope_required',
+              error: null,
+            },
+          ],
+          number_fields: [{ name: 'Gravas', repositories: ['acme/app'] }],
+        },
+      ],
+      'POST /projects/core/boards/preview': [200, { count: 2, sample: [] }],
+      'POST /projects/core/boards/4/writeback': () => {
+        wrote = true
+        return [202, null]
+      },
+      'PATCH /projects/core/boards/4': (init) => {
+        patched = JSON.parse(String(init?.body))
+        return [200, { board }]
+      },
+    })
+    const wrapper = await mountApp('/projects/core/boards/4/settings')
+    const card = wrapper.get('[aria-labelledby=writeback-heading]')
+    expect(card.text()).toContain('no number field “Old”')
+    expect(card.text()).toContain('g/p: grant GitLab write access')
+
+    await card.get('input[type=checkbox]').setValue(true)
+    await card
+      .findAll('button')
+      .find((b) => b.text() === 'Add bucket')!
+      .trigger('click')
+    await card
+      .findAll('button')
+      .find((b) => b.text() === 'Add bucket')!
+      .trigger('click')
+    const tops = card.findAll('[data-testid=buckets] input[type=number]')
+    await tops[1]!.setValue('30')
+    expect(
+      card
+        .findAll('[data-testid=buckets] input[type=text]')
+        .map((i) => (i.element as HTMLInputElement).value),
+    ).toEqual(['Bugs: top 10', 'Bugs: top 30'])
+    await card.get('#writeback-rating_field').setValue('Gravas')
+
+    await card
+      .findAll('button')
+      .find((b) => b.text() === 'Write now')!
+      .trigger('click')
+    await flushPromises()
+    expect(wrote).toBe(true)
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(patched?.board.writeback).toEqual({
+      enabled: true,
+      cadence: 'daily',
+      labels: [
+        { top: 10, name: 'Bugs: top 10' },
+        { top: '30', name: 'Bugs: top 30' },
+      ],
+      rank_field: null,
+      rating_field: 'Gravas',
+    })
+  })
 })

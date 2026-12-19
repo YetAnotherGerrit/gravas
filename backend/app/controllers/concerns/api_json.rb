@@ -81,6 +81,14 @@ module ApiJson
       ranking_public: board.ranking_public?,
       can_vote: board.votable_by?(current_user), vote_blocked_reason: board.vote_blocked_reason(current_user),
       can_view_ranking: board.ranking_visible_to?(current_user) }
+      .merge(board.project.admin?(current_user) ? writeback_json(board) : {})
+  end
+
+  # Write-back settings and the last run, for project admins.
+  def writeback_json(board)
+    { writeback: board.writeback_config.then { { enabled: it.enabled?, cadence: it.cadence, labels: it.labels,
+                                                rank_field: it.rank_field, rating_field: it.rating_field } },
+      writeback_ran_at: board.writeback_ran_at, writeback_error: board.writeback_error }
   end
 
   def issue_json(issue, body: false)

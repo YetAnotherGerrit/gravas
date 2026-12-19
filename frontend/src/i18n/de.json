@@ -366,7 +366,8 @@
         "algorithm": "Algorithmus",
         "algo_params": "Algorithmus-Parameter",
         "decay_half_life_days": "Halbwertszeit",
-        "visibility": "Sichtbarkeit des Rankings"
+        "visibility": "Sichtbarkeit des Rankings",
+        "writeback": "Rückschreiben"
       }
     }
   },
@@ -488,5 +489,40 @@
       "login_required": "—",
       "not_visible": "—"
     }
+  },
+  "writeback": {
+    "title": "Rückschreiben",
+    "intro": "Schreibt das Ranking dieses Boards in die Issues auf der Forge: ein Label für den Rang-Bereich und auf GitHub Zahlen-Felder für Rang und Wertung. Gravas sendet nur Änderungen und entfernt, was es geschrieben hat, wenn ein Issue das Board verlässt (geschlossen, herausgefiltert, ausgeschlossen) oder das Rückschreiben ausgeschaltet wird.",
+    "enabled": "Ranking auf die Forge zurückschreiben",
+    "cadence": "Wie oft",
+    "cadenceHelp": "Rangänderungen werden gesammelt und in diesem Abstand geschrieben. Das hält Issue-Verläufe und Benachrichtigungen ruhig.",
+    "cadences": {
+      "hourly": "Stündlich",
+      "daily": "Täglich",
+      "weekly": "Wöchentlich"
+    },
+    "labels": "Labels für Rang-Bereiche",
+    "labelsHelp": "Jedes offene Issue bekommt das Label des besten Bereichs, in den sein Rang fällt; niedriger gerankte bekommen keins. Label-Namen müssen das Board nennen, da ein Issue auf mehreren Boards sein kann. Fehlende Labels werden angelegt.",
+    "top": "Top",
+    "labelName": "Label",
+    "remove": "Entfernen",
+    "addBucket": "Bereich hinzufügen",
+    "suggestedName": "{board}: Top {top}",
+    "fields": "Issue-Felder (GitHub)",
+    "fieldsHelp": "Zahlen-Felder des Repository-Eigentümers (Settings → Issue fields). Lege ein Feld pro Board an; ein Feld kann nur ein Board verwenden.",
+    "rank_field": "Feld für den Rang",
+    "rating_field": "Feld für die Wertung (Score)",
+    "noField": "— keins —",
+    "noFields": "Die Eigentümer der Repositories haben noch keine Zahlen-Felder.",
+    "optionsFailed": "Die Forge konnte nicht nach vorhandenen Feldern gefragt werden.",
+    "reasons": {
+      "app_not_installed": "die GitHub App ist nicht installiert",
+      "api_scope_required": "GitLab-Schreibzugriff (api) im Repository-Dialog erteilen",
+      "unsupported": "nicht unterstützt"
+    },
+    "lastRun": "Zuletzt geschrieben {when}.",
+    "neverRun": "Noch nicht geschrieben.",
+    "writeNow": "Jetzt schreiben",
+    "started": "Gestartet. Das kann einige Minuten dauern."
   }
 }

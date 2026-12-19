@@ -9,7 +9,8 @@ module Api
         before_action :require_login!
         before_action :set_project
         before_action :require_project_admin!, except: %i[index show issues]
-        before_action :set_board, only: %i[show update destroy issues versions revert ranking_preview]
+        before_action :set_board, only: %i[show update destroy issues versions revert ranking_preview
+          writeback writeback_options]
 
         def index
           boards = @project.boards.visible_to(current_user).order(:name)
@@ -108,6 +109,38 @@ module Api
           render_not_found unless @board.visible_to?(current_user)
         end
 
+        public
+
+        # "Write now": runs the board's write-back without waiting for its interval.
+        def writeback
+          WritebackJob.perform_later(@board.id)
+          audit!("board.writeback_started", subject: @board)
+          head :accepted
+        end
+
+        # What write-back can do in the project's repositories, and the number
+        # fields available for rank and rating.
+        def writeback_options
+          fields = Hash.new { |hash, key| hash[key] = [] }
+          repositories = @project.repositories.includes(:forge_instance).order(:full_path).map do |repository|
+            adapter = repository.forge_instance.adapter
+            support = adapter.writeback_support(repository)
+            error = nil
+            if support[:fields]
+              begin
+                adapter.number_fields(repository).each_key { fields[it] << repository.full_path }
+              rescue Forge::Error => e
+                error = e.message
+              end
+            end
+            { full_path: repository.full_path, forge: repository.forge_instance.host, labels: support[:labels],
+              fields: support[:fields], reason: support[:reason], error: }
+          end
+          render json: { repositories:, number_fields: fields.sort.map { |name, paths| { name:, repositories: paths } } }
+        end
+
+        private
+
         def version_json(version)
           { number: version.number, config: version.config, changed_keys: version.changed_keys,
             reverted_from: version.reverted_from, created_at: version.created_at,
@@ -126,6 +159,10 @@ module Api
               .permit(*Ranking::ALGORITHMS.values.flat_map(&:keys).uniq).to_h
           end
           permitted[:filter] = BoardFilter.normalize(params[:board][:filter]) if params[:board].key?(:filter)
+          if params[:board].key?(:writeback)
+            permitted[:writeback] = params[:board].fetch(:writeback, {})
+              .permit(:enabled, :cadence, :rank_field, :rating_field, labels: %i[top name]).to_h
+          end
           permitted
         end
       end

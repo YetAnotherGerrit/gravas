@@ -86,6 +86,63 @@ module Forge
         Mapper.issue(request(:get, installation_api(repository), "repositories/#{repository.forge_repo_id}/issues/#{number.to_i}"))
       end
 
+      # --- Write-back ----------------------------------------------------------
+
+      def writeback_support(repository)
+        return { labels: false, fields: false, reason: "app_not_installed" } unless repository.installation_id
+
+        { labels: true, fields: true, reason: nil }
+      end
+
+      def ensure_label(repository, name, color)
+        request(:post, installation_api(repository), "repositories/#{repository.forge_repo_id}/labels",
+          { name:, color: }.to_json, JSON_HEADERS)
+      rescue Forge::RequestError => e
+        raise unless e.status == 422 # already exists
+      end
+
+      def add_issue_label(repository, number, name)
+        request(:post, installation_api(repository), "#{issue_path(repository, number)}/labels",
+          { labels: [ name ] }.to_json, JSON_HEADERS)
+      end
+
+      def remove_issue_label(repository, number, name)
+        call(:delete, installation_api(repository), "#{issue_path(repository, number)}/labels/#{ERB::Util.url_encode(name)}")
+      rescue Forge::NotAccessible => e
+        raise unless e.status == 404 # not on the issue (anymore)
+      end
+
+      def number_fields(repository)
+        data = graphql(repository, <<~GRAPHQL, **owner_and_name(repository))
+          query($owner: String!, $name: String!) {
+            repository(owner: $owner, name: $name) {
+              issueFields(first: 100) { nodes { __typename ... on IssueFieldNumber { id name } } }
+            }
+          }
+        GRAPHQL
+        Array(data.dig("repository", "issueFields", "nodes"))
+          .select { it["__typename"] == "IssueFieldNumber" }.to_h { [ it["name"], it["id"] ] }
+      end
+
+      def issue_node_ids(repository, numbers)
+        numbers.map(&:to_i).uniq.each_slice(50).each_with_object({}) do |slice, ids|
+          issues = slice.map { "i#{it}: issue(number: #{it}) { id }" }.join("\n")
+          data = graphql(repository, <<~GRAPHQL, **owner_and_name(repository))
+            query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { #{issues} } }
+          GRAPHQL
+          slice.each { |number| ids[number] = data.dig("repository", "i#{number}", "id") }
+        end.compact
+      end
+
+      def set_issue_fields(repository, node_id, values)
+        fields = values.map { |id, value| value.nil? ? { fieldId: id, delete: true } : { fieldId: id, numberValue: value } }
+        graphql(repository, <<~GRAPHQL, issue: node_id, fields:)
+          mutation($issue: ID!, $fields: [IssueFieldCreateOrUpdateInput!]!) {
+            setIssueFieldValue(input: { issueId: $issue, issueFields: $fields }) { clientMutationId }
+          }
+        GRAPHQL
+      end
+
       # --- Roles ---------------------------------------------------------------
 
       GITHUB_ROLES = %w[read triage write maintain admin].freeze
@@ -105,6 +162,32 @@ module Forge
 
       def api(token)
         http(instance.api_url, API_HEADERS.merge(bearer(token)))
+      end
+
+      JSON_HEADERS = { "Content-Type" => "application/json" }.freeze
+
+      def issue_path(repository, number) = "repositories/#{repository.forge_repo_id}/issues/#{number.to_i}"
+
+      def owner_and_name(repository)
+        owner, name = repository.full_path.split("/", 2)
+        { owner:, name: }
+      end
+
+      # GitHub's GraphQL API (github.com: /graphql; GHES: /api/graphql).
+      def graphql(repository, query, **variables)
+        url = "#{instance.api_url.sub(%r{/api/v3/?\z}, '/api').chomp('/')}/graphql"
+        token = installation_token_for(repository)
+        conn = http(url, API_HEADERS.merge(bearer(token)).merge("GraphQL-Features" => "issue_fields"))
+        body = request(:post, conn, "", { query:, variables: }.to_json, JSON_HEADERS)
+        if body["errors"].present?
+          raise Forge::RequestError, "#{instance.host} GraphQL: #{Array(body['errors']).map { it['message'] }.join('; ')}"
+        end
+        body["data"] || {}
+      end
+
+      def installation_token_for(repository)
+        raise Forge::NotAccessible, "#{repository.full_path} has no GitHub App installation" unless repository.installation_id
+        app_client.installation_token(repository.installation_id)
       end
 
       def installation_api(repository)
