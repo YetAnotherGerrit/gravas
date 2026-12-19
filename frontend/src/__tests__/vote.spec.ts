@@ -46,6 +46,7 @@ const progress = {
   complete_issues: 0,
   votes: 0,
   percent: 0,
+  confidence: null,
 }
 
 function matchup(token: string, left: number, right: number): MatchupResponse {

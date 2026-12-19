@@ -92,6 +92,10 @@ onMounted(async () => {
           <RouterLink v-else :to="boardPath(board)" class="btn"
             >{{ t('home.view') }} <span class="visually-hidden">{{ board.name }}</span></RouterLink
           >
+          <RouterLink v-if="board.can_view_ranking" :to="`${boardPath(board)}/ranking`" class="btn"
+            >{{ t('ranking.title') }}
+            <span class="visually-hidden">{{ board.name }}</span></RouterLink
+          >
         </li>
       </ul>
     </section>

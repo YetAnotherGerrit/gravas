@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230007) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -65,6 +65,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
     t.datetime "materialized_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "live_snapshot_id"
+    t.datetime "recompute_requested_at"
     t.index ["project_id", "criterion_key"], name: "index_boards_on_project_id_and_criterion_key"
     t.index ["project_id"], name: "index_boards_on_project_id"
   end
@@ -167,8 +169,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
     t.bigint "created_by_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "role_weights", default: {}, null: false
     t.index ["created_by_id"], name: "index_projects_on_created_by_id"
     t.index ["slug"], name: "index_projects_on_slug", unique: true
+  end
+
+  create_table "rating_snapshots", force: :cascade do |t|
+    t.bigint "board_id", null: false
+    t.string "kind", default: "live", null: false
+    t.string "algorithm", null: false
+    t.jsonb "params", default: {}, null: false
+    t.integer "votes_count", default: 0, null: false
+    t.bigint "vote_watermark"
+    t.float "confidence", default: 0.0, null: false
+    t.integer "duration_ms"
+    t.datetime "computed_at", null: false
+    t.index ["board_id"], name: "index_rating_snapshots_on_board_id"
+  end
+
+  create_table "ratings", force: :cascade do |t|
+    t.bigint "rating_snapshot_id", null: false
+    t.bigint "issue_id", null: false
+    t.float "score", null: false
+    t.float "uncertainty", null: false
+    t.integer "rank", null: false
+    t.integer "matches", default: 0, null: false
+    t.index ["rating_snapshot_id", "issue_id"], name: "index_ratings_on_rating_snapshot_id_and_issue_id", unique: true
+    t.index ["rating_snapshot_id", "rank"], name: "index_ratings_on_rating_snapshot_id_and_rank"
   end
 
   create_table "repositories", force: :cascade do |t|
@@ -192,6 +219,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
     t.index ["connected_by_id"], name: "index_repositories_on_connected_by_id"
     t.index ["forge_instance_id", "forge_repo_id"], name: "index_repositories_on_forge_instance_id_and_forge_repo_id", unique: true
     t.index ["forge_instance_id"], name: "index_repositories_on_forge_instance_id"
+  end
+
+  create_table "repository_permissions", force: :cascade do |t|
+    t.bigint "repository_id", null: false
+    t.bigint "user_id", null: false
+    t.string "role", null: false
+    t.datetime "synced_at", null: false
+    t.index ["repository_id", "user_id"], name: "index_repository_permissions_on_repository_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_repository_permissions_on_user_id"
   end
 
   create_table "skips", force: :cascade do |t|
@@ -381,6 +417,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
     t.datetime "anonymized_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "roles_synced_at"
     t.index ["instance_admin"], name: "index_users_on_instance_admin", where: "instance_admin"
   end
 
@@ -407,6 +444,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
     t.check_constraint "outcome::text = ANY (ARRAY['low'::character varying, 'high'::character varying, 'tie'::character varying]::text[])", name: "votes_outcome_valid"
   end
 
+  create_table "weight_overrides", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "user_id", null: false
+    t.decimal "weight", precision: 6, scale: 3, null: false
+    t.bigint "set_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "user_id"], name: "index_weight_overrides_on_project_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_weight_overrides_on_user_id"
+  end
+
   add_foreign_key "audit_events", "users", column: "actor_id"
   add_foreign_key "board_exclusions", "boards", on_delete: :cascade
   add_foreign_key "board_exclusions", "issues", on_delete: :cascade
@@ -414,6 +462,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
   add_foreign_key "board_issues", "boards", on_delete: :cascade
   add_foreign_key "board_issues", "issues", on_delete: :cascade
   add_foreign_key "boards", "projects", on_delete: :cascade
+  add_foreign_key "boards", "rating_snapshots", column: "live_snapshot_id", on_delete: :nullify
   add_foreign_key "identities", "forge_instances"
   add_foreign_key "identities", "users"
   add_foreign_key "issues", "repositories", on_delete: :cascade
@@ -423,8 +472,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
   add_foreign_key "project_repositories", "repositories"
   add_foreign_key "project_repositories", "users", column: "added_by_id", on_delete: :nullify
   add_foreign_key "projects", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "rating_snapshots", "boards", on_delete: :cascade
+  add_foreign_key "ratings", "rating_snapshots", on_delete: :cascade
   add_foreign_key "repositories", "forge_instances"
   add_foreign_key "repositories", "identities", column: "connected_by_id", on_delete: :nullify
+  add_foreign_key "repository_permissions", "repositories", on_delete: :cascade
+  add_foreign_key "repository_permissions", "users", on_delete: :cascade
   add_foreign_key "skips", "boards", on_delete: :cascade
   add_foreign_key "skips", "users", column: "voter_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
@@ -440,4 +493,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
   add_foreign_key "votes", "issues", column: "issue_low_id", on_delete: :cascade
   add_foreign_key "votes", "projects", on_delete: :cascade
   add_foreign_key "votes", "users", column: "voter_id"
+  add_foreign_key "weight_overrides", "projects", on_delete: :cascade
+  add_foreign_key "weight_overrides", "users", column: "set_by_id", on_delete: :nullify
+  add_foreign_key "weight_overrides", "users", on_delete: :cascade
 end

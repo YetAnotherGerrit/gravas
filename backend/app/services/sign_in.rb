@@ -24,6 +24,14 @@ class SignIn
   end
 
   def call
+    user = sign_in!
+    RoleSyncJob.perform_later(user.id)
+    user
+  end
+
+  private
+
+  def sign_in!
     ApplicationRecord.transaction do
       identity = Identity.lock.find_by(forge_instance: @forge_instance, forge_uid: @profile.uid)
       user = resolve_user(identity)
@@ -44,7 +52,6 @@ class SignIn
     end
   end
 
-  private
 
   def resolve_user(identity)
     if @link

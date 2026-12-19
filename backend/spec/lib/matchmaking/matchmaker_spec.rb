@@ -76,6 +76,32 @@ RSpec.describe Matchmaking::Matchmaker do
     expect(call).to be_done
   end
 
+  context "with ratings" do
+    def snapshot!(values)
+      snap = RatingSnapshot.create!(board:, algorithm: "elo", computed_at: Time.current, confidence: 0.4)
+      values.each_with_index do |(issue, score, sigma), i|
+        Rating.create!(rating_snapshot: snap, issue:, score:, uncertainty: sigma, rank: i + 1)
+      end
+      board.update_columns(live_snapshot_id: snap.id)
+    end
+
+    it "starts with the most uncertain issue and reports the board confidence" do
+      a, b, c, d = issues
+      snapshot!([ [ a, 1600, 80 ], [ b, 1550, 90 ], [ c, 1500, 300 ], [ d, 1400, 100 ] ])
+      result = call
+      expect(result.pair).to include(c.id)
+      expect(result.progress[:confidence]).to eq(0.4)
+    end
+
+    it "prefers partners with a close score" do
+      a, b, c, d = issues
+      snapshot!([ [ a, 1500, 340 ], [ b, 1510, 60 ], [ c, 2400, 60 ], [ d, 600, 60 ] ])
+      picks = Array.new(40) { |i| described_class.new(board.reload, user, random: Random.new(i)).call.pair }
+      partners = picks.map { (it - [ a.id ]).first }
+      expect(partners.count(b.id)).to be > 30
+    end
+  end
+
   context "with a revote window" do
     before { board.update!(revote_after_days: 30) }
 

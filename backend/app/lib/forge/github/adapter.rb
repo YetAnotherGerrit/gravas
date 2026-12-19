@@ -86,6 +86,21 @@ module Forge
         Mapper.issue(request(:get, installation_api(repository), "repositories/#{repository.forge_repo_id}/issues/#{number.to_i}"))
       end
 
+      # --- Roles ---------------------------------------------------------------
+
+      GITHUB_ROLES = %w[read triage write maintain admin].freeze
+
+      def repository_role(repository, identity)
+        body = request(:get, installation_api(repository),
+          "repositories/#{repository.forge_repo_id}/collaborators/#{ERB::Util.url_encode(identity.login)}/permission")
+        role = body["role_name"].presence || body["permission"]
+        GITHUB_ROLES.include?(role) ? role : "none"
+      rescue Forge::NotAccessible => e
+        raise unless e.status == 404
+
+        "none"
+      end
+
       private
 
       def api(token)

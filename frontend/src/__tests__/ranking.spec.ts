@@ -1,0 +1,133 @@
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { emptyFilter } from '../api/types'
+import { github, makeUser, meta, mockApi, mountApp, sessionResponse } from './helpers'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  document.body.innerHTML = ''
+})
+
+const board = {
+  id: 4,
+  name: 'Bugs',
+  prompt: 'Which first?',
+  algorithm: 'elo',
+  algo_params: { k: 32 },
+  visibility: 'public',
+  coverage_k: 3,
+  revote_after_days: null,
+  decay_half_life_days: null,
+  criterion_key: 'bugs',
+  filter: emptyFilter(),
+  issues_count: 2,
+  can_vote: false,
+  can_view_ranking: true,
+  ranking_public: true,
+}
+
+function issue(id: number) {
+  return {
+    id,
+    number: id,
+    title: `Issue ${id}`,
+    state: 'open',
+    html_url: `https://github.com/acme/app/issues/${id}`,
+    repository: 'acme/app',
+    labels: [],
+    issue_type: null,
+    milestone: null,
+    assignees: [],
+    author: null,
+    reactions: 0,
+    forge_updated_at: null,
+  }
+}
+
+const ranking = {
+  project: { slug: 'core', name: 'Core' },
+  board,
+  snapshot: {
+    computed_at: '2026-12-19T10:00:00Z',
+    algorithm: 'elo',
+    votes_count: 7,
+    confidence: 0.42,
+  },
+  pending: true,
+  ranking: [
+    { rank: 1, score: 1532.4, uncertainty: 120.2, matches: 4, issue: issue(2) },
+    { rank: 2, score: 1500, uncertainty: 350, matches: 0, issue: issue(1) },
+  ],
+  page: 1,
+  per_page: 50,
+  total: 2,
+}
+
+describe('ranking page', () => {
+  it('shows a public ranking without login', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse()],
+      'GET /projects/core/boards/4/ranking?page=1': [200, ranking],
+    })
+    const wrapper = await mountApp('/projects/core/boards/4/ranking')
+    const rows = wrapper.findAll('[data-testid=ranking-table] tbody tr')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.text()).toContain('Issue 2')
+    expect(rows[0]!.text()).toContain('1532')
+    expect(rows[1]!.text()).toContain('new')
+    expect(wrapper.get('[data-testid=ranking-meta]').text()).toContain('7 votes · confidence 42%')
+    expect(wrapper.get('[data-testid=ranking-meta]').text()).toContain('being counted')
+  })
+
+  it('sends visitors to the login page when the ranking needs login', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ forges: [github] })],
+      'GET /projects/core/boards/4/ranking?page=1': [401, { error: { code: 'unauthenticated' } }],
+    })
+    const wrapper = await mountApp('/projects/core/boards/4/ranking')
+    await vi.waitFor(() => expect(wrapper.router.currentRoute.value.name).toBe('login'))
+    expect(wrapper.router.currentRoute.value.query.return_to).toBe(
+      '/projects/core/boards/4/ranking',
+    )
+  })
+})
+
+describe('board settings: ranking', () => {
+  it('saves algorithm, its parameters, decay and visibility', async () => {
+    let patched: { board: Record<string, unknown> } | undefined
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ user: makeUser(), forges: [github] })],
+      'GET /projects/core/facets': [
+        200,
+        { labels: [], milestones: [], issue_types: [], assignees: [], repositories: [] },
+      ],
+      'GET /projects/core/boards/4': [200, { board }],
+      'GET /projects/core/boards/4/issues?excluded=1': [200, { issues: [] }],
+      'POST /projects/core/boards/preview': [200, { count: 2, sample: [] }],
+      'PATCH /projects/core/boards/4': (init) => {
+        patched = JSON.parse(String(init?.body))
+        return [200, { board }]
+      },
+    })
+    const wrapper = await mountApp('/projects/core/boards/4/settings')
+    await wrapper.get('#board-algorithm').setValue('glicko2')
+    const tau = wrapper.findAll('label').find((l) => l.text().startsWith('Volatility'))!
+    await wrapper.get(`#${tau.attributes('for')}`).setValue('0.8')
+    const decay = wrapper.findAll('label').find((l) => l.text().startsWith('Vote half-life'))!
+    await wrapper.get(`#${decay.attributes('for')}`).setValue('60')
+    await wrapper.get('#board-visibility').setValue('admins')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(patched?.board).toMatchObject({
+      algorithm: 'glicko2',
+      algo_params: { tau: 0.8, period_days: '' },
+      decay_half_life_days: 60,
+      visibility: 'admins',
+    })
+  })
+})

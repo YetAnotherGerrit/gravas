@@ -34,6 +34,7 @@ module Api
         def update
           if @board.update(board_params)
             BoardMaterializer.new(@board).call if @board.saved_change_to_filter?
+            Board.request_recompute(@board.id, wait: 0) if @board.saved_changes.keys.intersect?(Board::RANKING_FIELDS)
             audit!("board.updated", subject: @board, changed: @board.saved_changes.keys - %w[updated_at])
             render json: { board: board_json(@board.reload) }
           else
@@ -82,7 +83,12 @@ module Api
         end
 
         def board_params
-          permitted = params.require(:board).permit(:name, :prompt, :criterion_key, :coverage_k, :visibility, :revote_after_days)
+          permitted = params.require(:board).permit(:name, :prompt, :criterion_key, :coverage_k, :visibility,
+            :revote_after_days, :decay_half_life_days, :algorithm)
+          if params[:board].key?(:algo_params)
+            permitted[:algo_params] = params[:board].fetch(:algo_params, {})
+              .permit(*Ranking::ALGORITHMS.values.flat_map(&:keys).uniq).to_h
+          end
           permitted[:filter] = BoardFilter.normalize(params[:board][:filter]) if params[:board].key?(:filter)
           permitted
         end

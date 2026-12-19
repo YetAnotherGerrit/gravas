@@ -43,10 +43,14 @@ Rails.application.routes.draw do
           end
           resources :admins, only: %i[index create destroy]
           resource :facets, only: :show
+          resource :weights, only: %i[show update] do
+            put "voters/:user_id", action: :override, as: :override
+          end
           resources :boards, only: %i[index show create update destroy] do
             post :preview, on: :collection
             get :issues, on: :member
             resources :exclusions, only: %i[create destroy], param: :issue_id
+            resource :ranking, only: :show
             resource :matchup, only: :show do
               post :vote
               post :skip

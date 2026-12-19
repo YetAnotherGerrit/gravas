@@ -135,7 +135,55 @@ export interface Board {
   exclusions_count: number
   updated_at: string
   revote_after_days: number | null
+  decay_half_life_days: number | null
+  algo_params: Record<string, number>
+  ranking_public: boolean
   can_vote: boolean
+  can_view_ranking: boolean
+}
+
+export type Algorithm = 'elo' | 'glicko2' | 'bradley_terry' | 'weng_lin'
+
+export interface RankingEntry {
+  rank: number
+  score: number
+  uncertainty: number
+  matches: number
+  issue: Issue
+}
+
+export interface RankingResponse {
+  project: { slug: string; name: string }
+  board: Board
+  snapshot: {
+    computed_at: string
+    algorithm: Algorithm
+    votes_count: number
+    confidence: number
+  } | null
+  pending: boolean
+  ranking: RankingEntry[]
+  page: number
+  per_page: number
+  total: number
+}
+
+export type ForgeRole = 'none' | 'read' | 'triage' | 'write' | 'maintain' | 'admin'
+
+export interface Voter {
+  id: number
+  name: string
+  avatar_url: string | null
+  logins: string[]
+  role: ForgeRole
+  votes: number
+  override: number | null
+  weight: number
+}
+
+export interface Weights {
+  role_weights: Record<ForgeRole, number>
+  voters: Voter[]
 }
 
 export interface VoteProgress {
@@ -146,6 +194,7 @@ export interface VoteProgress {
   complete_issues: number
   votes: number
   percent: number
+  confidence: number | null
 }
 
 export interface Matchup {

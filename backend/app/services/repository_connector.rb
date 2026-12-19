@@ -43,12 +43,21 @@ class RepositoryConnector
     end
     setup_gitlab_webhook(repository, identity) if @forge.gitlab?
     IssueSyncJob.perform_later(repository.id, full: true) if repository.last_synced_at.nil?
+    sync_roles(repository)
     repository
   rescue Forge::NotAccessible
     raise Error, :repo_not_found
   end
 
   private
+
+  # Permissions on the new repository for everyone likely to use it soon:
+  # the admin adding it and recently active users of the same forge.
+  def sync_roles(repository)
+    user_ids = Identity.where(forge_instance: @forge).joins(:user)
+      .where(users: { last_login_at: 30.days.ago.. }).distinct.pluck(:user_id) | [ @user.id ]
+    user_ids.each { RoleSyncJob.perform_later(it, [ repository.id ]) }
+  end
 
   def setup_gitlab_webhook(repository, identity)
     return if repository.webhook_id.present?

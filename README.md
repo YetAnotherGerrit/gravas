@@ -11,9 +11,11 @@ Each ranking is a deterministic replay of an immutable vote log, so you can
 change the algorithm, vote weights or decay afterwards and every ranking
 follows.
 
-> **Status:** early development. Milestones 1–4 are done: skeleton; login,
+> **Status:** early development. Milestones 1–5 are done: skeleton; login,
 > forges, setup wizard and instance admin; projects, repository sync and boards
-> with filters; voting. Rankings come next.
+> with filters; voting; rankings with weights and visibility rules. Admin tools
+> (config preview and history, audit and voiding votes, voter policies) come
+> next.
 
 ## Repository layout
 
@@ -159,9 +161,33 @@ again, until the board's "ask again after" period (if set) has passed; a new
 vote on the same pair then replaces the old one. A voter is done once every
 issue has been compared "comparisons per issue" times (default 3).
 
-Boards of a project that share a criterion key share their votes. Until the
-visibility settings arrive, boards that contain issues from private
-repositories are shown to project admins only.
+Boards of a project that share a criterion key share their votes.
+
+### Rankings
+
+Rankings are recomputed from the full vote log about 30 seconds after new
+votes, and right away when a board's ranking settings or the vote weights
+change, so every change applies retroactively. Each board picks an algorithm:
+
+- **Elo**: simple and fast; recent votes move scores more than old ones.
+- **Glicko-2**: Elo with per-issue uncertainty; votes are rated in periods.
+- **Bradley-Terry**: fits all votes at once, independent of their order.
+- **Weng-Lin** (OpenSkill-style): Bayesian updates with per-issue uncertainty.
+
+All four report scores on the same Elo-like scale (1500 = average) with an
+uncertainty, and the board's confidence (how settled the ranking is) is shown
+to voters. An optional **half-life** makes older votes count less.
+
+**Vote weights:** project admins set a weight per forge role (admin, maintain,
+write, triage, read, no access) and can override it per voter (0 ignores a
+voter). Gravas reads each user's permission on the project's repositories from
+the forge after login, when a repository is added, and every 6 hours.
+
+**Visibility:** a board with issues from a private repository is only shown to
+project admins and to users with at least read access to that repository on
+the forge. Each board's ranking is visible to everyone (also without login),
+to everyone who can vote on the board, or to project admins only. Rankings of
+boards with private issues are never public.
 
 ### Configuration
 

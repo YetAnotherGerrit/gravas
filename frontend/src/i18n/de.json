@@ -307,7 +307,18 @@
     "coverage": "Vergleiche pro Issue",
     "coverageHelp": "Jede Person vergleicht jedes Issue so oft, bevor sie fertig ist (1–20).",
     "revoteAfter": "Erneut fragen nach (Tagen)",
-    "revoteAfterHelp": "Nach so vielen Tagen werden bereits entschiedene Paare erneut vorgelegt. Leer lassen, um nie erneut zu fragen."
+    "revoteAfterHelp": "Nach so vielen Tagen werden bereits entschiedene Paare erneut vorgelegt. Leer lassen, um nie erneut zu fragen.",
+    "rankingSettings": "Rangliste",
+    "algorithm": "Algorithmus",
+    "decay": "Halbwertszeit von Stimmen (Tage)",
+    "decayHelp": "Ältere Stimmen zählen weniger: Nach so vielen Tagen zählt eine Stimme halb. Leer lassen, damit alle Stimmen voll zählen. Paare werden nach dieser Zeit auch erneut vorgelegt.",
+    "visibility": "Wer die Rangliste sehen kann",
+    "visibilityHelp": "Ranglisten von Boards mit Issues aus privaten Repositories sind nie öffentlich; sie sind dann für Abstimmende sichtbar.",
+    "visibilities": {
+      "public": "Alle, auch ohne Login",
+      "voters": "Alle, die auf diesem Board abstimmen können",
+      "admins": "Nur Projekt-Admins"
+    }
   },
   "issue": {
     "openOnForge": "Auf {forge} öffnen",
@@ -332,6 +343,74 @@
     "backToBoard": "Zurück zum Board",
     "noDescription": "Keine Beschreibung.",
     "showMore": "Mehr anzeigen",
-    "showLess": "Weniger anzeigen"
+    "showLess": "Weniger anzeigen",
+    "confidence": "Konfidenz des Boards {percent} %"
+  },
+  "ranking": {
+    "title": "Rangliste",
+    "heading": "Rangliste: {board}",
+    "meta": "{votes} Stimmen · Konfidenz {confidence} % · {algorithm} · aktualisiert {time}",
+    "pending": "neue Stimmen werden gezählt",
+    "empty": "Noch keine Rangliste. Sie erscheint kurz nach den ersten Stimmen.",
+    "notFound": "Diese Rangliste gibt es nicht oder sie ist für dich nicht sichtbar.",
+    "rank": "#",
+    "issue": "Issue",
+    "score": "Wertung",
+    "matches": "Vergleiche",
+    "new": "neu",
+    "uncertaintyHelp": "Unsicherheit: Die tatsächliche Wertung liegt wahrscheinlich in diesem Bereich."
+  },
+  "algorithms": {
+    "elo": {
+      "name": "Elo",
+      "help": "Einfach und schnell. Neue Stimmen bewegen Wertungen stärker als alte."
+    },
+    "glicko2": {
+      "name": "Glicko-2",
+      "help": "Wie Elo, verfolgt aber, wie sicher jede Wertung ist; gut, wenn in Wellen abgestimmt wird."
+    },
+    "bradley_terry": {
+      "name": "Bradley-Terry",
+      "help": "Wertet alle Stimmen gemeinsam aus, unabhängig von ihrer Reihenfolge. Die stabilste Wahl für eine abgeschlossene Abstimmung."
+    },
+    "weng_lin": {
+      "name": "Weng-Lin (OpenSkill)",
+      "help": "Bayessche Aktualisierung mit Unsicherheit pro Issue; kommt mit wenigen Stimmen schnell zu einem Ergebnis."
+    },
+    "params": {
+      "k": "K-Faktor",
+      "kHelp": "Wie weit eine Stimme eine Wertung bewegt. Standard {default}.",
+      "tau": "Volatilitätsgrenze (τ)",
+      "tauHelp": "Wie stark sich Wertungen plötzlich ändern dürfen. Standard {default}.",
+      "period_days": "Bewertungszeitraum (Tage)",
+      "period_daysHelp": "Stimmen innerhalb eines Zeitraums werden gemeinsam bewertet. Standard {default}.",
+      "prior": "Stärke der Vorannahme",
+      "priorHelp": "Wie stark Wertungen ohne Stimmen zur Mitte gezogen werden. Standard {default}.",
+      "beta": "Leistungsstreuung (β)",
+      "betaHelp": "Wie viel Zufall in einer einzelnen Stimme steckt. Standard {default}."
+    }
+  },
+  "weights": {
+    "title": "Stimmgewichte",
+    "intro": "Stimmen zählen mit dem Gewicht der Rolle, die die Person in den Repositories dieses Projekts hat (der höchsten). Ein persönlicher Wert hat Vorrang vor der Rolle; 0 ignoriert die Stimmen. Änderungen gelten für alle bisherigen Stimmen.",
+    "saved": "Gespeichert. Die Ranglisten werden neu berechnet.",
+    "saveRoles": "Rollengewichte speichern",
+    "voters": "Abstimmende",
+    "noVoters": "Es hat noch niemand abgestimmt.",
+    "voter": "Person",
+    "role": "Rolle",
+    "votes": "Stimmen",
+    "override": "Persönlicher Wert",
+    "effective": "Gewicht",
+    "overrideFor": "Persönliches Gewicht für {name}",
+    "noOverride": "Rolle",
+    "roles": {
+      "admin": "Admin / Owner",
+      "maintain": "Maintainer",
+      "write": "Write / Developer",
+      "triage": "Triage / Reporter",
+      "read": "Read / Guest",
+      "none": "Kein Zugriff"
+    }
   }
 }

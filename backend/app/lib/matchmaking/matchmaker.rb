@@ -6,9 +6,10 @@ module Matchmaking
   # is how many of its pairs the voter has decided. The voter is done when no
   # issue below k (coverage_k, capped at N-1) has an uncovered pair left.
   #
-  # Issue A: lowest coverage first. Issue B: an uncovered partner of A, again
-  # lowest coverage first. Ties are broken at random. Once ratings exist
-  # (Milestone 5), close scores and high uncertainty will be preferred.
+  # Issue A: lowest coverage first, then highest uncertainty (new issues have
+  # no rating yet and come first). Issue B: an uncovered partner of A, lowest
+  # coverage first; among those, a softmax draw that favours close scores and
+  # high combined uncertainty, so votes go where they teach the most.
   class Matchmaker
     Result = Data.define(:pair, :progress, :next_eligible_at) do
       def done? = pair.nil?
@@ -40,8 +41,9 @@ module Matchmaking
         expiries << at
       end
 
+      @ratings = ratings
       pair = pick(ids, k, coverage, blocked)
-      progress = progress(ids, k, coverage)
+      progress = progress(ids, k, coverage).merge(confidence: @board.live_snapshot&.confidence&.round(3))
       next_eligible_at = (expiries.min + @board.revote_window if pair.nil? && @board.revote_window && expiries.any?)
       Result.new(pair:, progress:, next_eligible_at:)
     end
@@ -69,20 +71,46 @@ module Matchmaking
       blocked[b] << a
     end
 
+    # issue_id => [score, uncertainty] from the live snapshot.
+    def ratings
+      return {} unless @board.live_snapshot_id
+
+      Rating.where(rating_snapshot_id: @board.live_snapshot_id).pluck(:issue_id, :score, :uncertainty)
+        .to_h { |id, score, uncertainty| [ id, [ score, uncertainty ] ] }
+    end
+
+    def rating(id) = @ratings.fetch(id, [ Ranking::DEFAULT_SCORE, Ranking::MAX_UNCERTAINTY ])
+
     def pick(ids, k, coverage, blocked)
       return nil if k.zero?
 
-      order = by_coverage(ids, coverage)
+      order = ids.shuffle(random: @random).each_with_index
+        .sort_by { |id, i| [ coverage[id], -rating(id)[1].round, i ] }.map(&:first)
       a = order.find { coverage[it] < k && blocked[it].size < ids.size - 1 }
       return nil unless a
 
-      b = order.find { it != a && !blocked[a].include?(it) }
+      partners = order.reject { it == a || blocked[a].include?(it) }
+      lowest = partners.map { coverage[it] }.min
+      b = softmax_pick(a, partners.select { coverage[it] == lowest })
       [ a, b ].shuffle(random: @random)
     end
 
-    # Lowest coverage first, random among equals.
-    def by_coverage(ids, coverage)
-      ids.shuffle(random: @random).each_with_index.sort_by { |id, i| [ coverage[id], i ] }.map(&:first)
+    # Utility: close scores and high combined uncertainty, on a scale where
+    # one Elo-like standard deviation (350) is worth one unit.
+    def softmax_pick(a, candidates)
+      score_a, sigma_a = rating(a)
+      utilities = candidates.map do |c|
+        score_c, sigma_c = rating(c)
+        -(score_a - score_c).abs / 200.0 + (sigma_a + sigma_c) / (2 * Ranking::MAX_UNCERTAINTY)
+      end
+      top = utilities.max
+      weights = utilities.map { Math.exp(it - top) }
+      target = @random.rand * weights.sum
+      candidates.each_with_index do |c, i|
+        target -= weights[i]
+        return c if target <= 0
+      end
+      candidates.last
     end
 
     def progress(ids, k, coverage)

@@ -55,7 +55,10 @@ module ApiJson
       algorithm: board.algorithm, coverage_k: board.coverage_k, visibility: board.visibility,
       issues_count: board.issues_count, materialized_at: board.materialized_at, exclusions_count: board.exclusions.size,
       updated_at: board.updated_at, revote_after_days: board.revote_after_days,
-      can_vote: board.votable_by?(current_user) }
+      decay_half_life_days: board.decay_half_life_days,
+      algo_params: Ranking.params_for(board.algorithm, board.algo_params),
+      ranking_public: board.ranking_public?,
+      can_vote: board.votable_by?(current_user), can_view_ranking: board.ranking_visible_to?(current_user) }
   end
 
   def issue_json(issue, body: false)

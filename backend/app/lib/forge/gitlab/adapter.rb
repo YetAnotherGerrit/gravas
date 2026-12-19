@@ -72,6 +72,27 @@ module Forge
           with_labels_details: true))
       end
 
+      # --- Roles ---------------------------------------------------------------
+
+      # GitLab access levels: 50 Owner, 40 Maintainer, 30 Developer,
+      # 20 Reporter, 15 Planner, 10 Guest, 5 Minimal access.
+      def repository_role(repository, identity)
+        member = request(:get, repo_api(repository),
+          "projects/#{repository.forge_repo_id}/members/all/#{identity.forge_uid.to_i}")
+        case member["access_level"].to_i
+        when 50.. then "admin"
+        when 40...50 then "maintain"
+        when 30...40 then "write"
+        when 15...30 then "triage"
+        when 10...15 then "read"
+        else "none"
+        end
+      rescue Forge::NotAccessible => e
+        raise unless e.status == 404
+
+        "none"
+      end
+
       # --- Webhooks ------------------------------------------------------------
 
       def manages_webhooks?(identity)

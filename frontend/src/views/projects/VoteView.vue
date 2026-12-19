@@ -111,6 +111,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div v-if="progress" class="progress">
       <label for="vote-progress">
         {{ t('vote.progress', { percent: progress.percent, votes: progress.votes }) }}
+        <template v-if="progress.confidence !== null">
+          · {{ t('vote.confidence', { percent: Math.round(progress.confidence * 100) }) }}
+        </template>
       </label>
       <progress id="vote-progress" :value="progress.covered" :max="Math.max(progress.target, 1)">
         {{ progress.percent }}%

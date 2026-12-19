@@ -307,7 +307,18 @@
     "coverage": "Comparisons per issue",
     "coverageHelp": "Each voter compares every issue this many times before they are done (1–20).",
     "revoteAfter": "Ask again after (days)",
-    "revoteAfterHelp": "After this many days, voters are asked about pairs they already decided again. Leave empty to never ask again."
+    "revoteAfterHelp": "After this many days, voters are asked about pairs they already decided again. Leave empty to never ask again.",
+    "rankingSettings": "Ranking",
+    "algorithm": "Algorithm",
+    "decay": "Vote half-life (days)",
+    "decayHelp": "Older votes count less: after this many days a vote counts half. Leave empty to count all votes fully. Pairs also come back for re-voting after this time.",
+    "visibility": "Who can see the ranking",
+    "visibilityHelp": "Rankings of boards with issues from private repositories are never public; they are shown to voters instead.",
+    "visibilities": {
+      "public": "Everyone, also without login",
+      "voters": "Everyone who can vote on this board",
+      "admins": "Project admins only"
+    }
   },
   "issue": {
     "openOnForge": "Open on {forge}",
@@ -332,6 +343,74 @@
     "backToBoard": "Back to the board",
     "noDescription": "No description.",
     "showMore": "Show more",
-    "showLess": "Show less"
+    "showLess": "Show less",
+    "confidence": "board confidence {percent}%"
+  },
+  "ranking": {
+    "title": "Ranking",
+    "heading": "Ranking: {board}",
+    "meta": "{votes} votes · confidence {confidence}% · {algorithm} · updated {time}",
+    "pending": "new votes are being counted",
+    "empty": "No ranking yet. It appears shortly after the first votes.",
+    "notFound": "This ranking doesn't exist or isn't visible to you.",
+    "rank": "#",
+    "issue": "Issue",
+    "score": "Score",
+    "matches": "Comparisons",
+    "new": "new",
+    "uncertaintyHelp": "Uncertainty: the true score is probably within this range."
+  },
+  "algorithms": {
+    "elo": {
+      "name": "Elo",
+      "help": "Simple and fast. Recent votes move scores more than old ones."
+    },
+    "glicko2": {
+      "name": "Glicko-2",
+      "help": "Like Elo, but tracks how certain each score is; good when voting comes in waves."
+    },
+    "bradley_terry": {
+      "name": "Bradley-Terry",
+      "help": "Fits all votes at once, independent of their order. The most stable choice for a finished vote."
+    },
+    "weng_lin": {
+      "name": "Weng-Lin (OpenSkill)",
+      "help": "Bayesian updates with per-issue uncertainty; converges quickly with few votes."
+    },
+    "params": {
+      "k": "K-factor",
+      "kHelp": "How far one vote moves a score. Default {default}.",
+      "tau": "Volatility constraint (τ)",
+      "tauHelp": "How much scores may change suddenly. Default {default}.",
+      "period_days": "Rating period (days)",
+      "period_daysHelp": "Votes within one period are rated together. Default {default}.",
+      "prior": "Prior strength",
+      "priorHelp": "How strongly scores are pulled to the middle before there are votes. Default {default}.",
+      "beta": "Performance spread (β)",
+      "betaHelp": "How much luck is in a single vote. Default {default}."
+    }
+  },
+  "weights": {
+    "title": "Vote weights",
+    "intro": "Votes count with the weight of the voter's role in this project's repositories (their highest one). An override for a person wins over their role; 0 ignores their votes. Changes apply to all existing votes.",
+    "saved": "Saved. Rankings are being recomputed.",
+    "saveRoles": "Save role weights",
+    "voters": "Voters",
+    "noVoters": "Nobody has voted yet.",
+    "voter": "Voter",
+    "role": "Role",
+    "votes": "Votes",
+    "override": "Override",
+    "effective": "Weight",
+    "overrideFor": "Weight override for {name}",
+    "noOverride": "role",
+    "roles": {
+      "admin": "Admin / Owner",
+      "maintain": "Maintainer",
+      "write": "Write / Developer",
+      "triage": "Triage / Reporter",
+      "read": "Read / Guest",
+      "none": "No access"
+    }
   }
 }

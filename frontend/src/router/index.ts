@@ -57,6 +57,14 @@ export function createAppRouter() {
         meta: { requiresAuth: true },
       },
       {
+        // No requiresAuth: public rankings are readable without login; the
+        // view sends visitors to the login page when the API asks for it.
+        path: '/projects/:slug/boards/:boardId/ranking',
+        name: 'board-ranking',
+        component: () => import('@/views/projects/RankingView.vue'),
+        props: true,
+      },
+      {
         path: '/projects/:slug/boards/:boardId/vote',
         name: 'board-vote',
         component: () => import('@/views/projects/VoteView.vue'),

@@ -21,6 +21,19 @@ class VoteRecorder
   def vote!(choice)
     raise Error, :invalid_choice unless CHOICES.include?(choice)
 
+    record_vote!(choice).tap { Board.request_recompute(@board.sibling_ids) }
+  end
+
+  def skip!
+    data = verified!
+    low, high = Vote.ordered_pair(data.left_id, data.right_id)
+    Skip.upsert({ board_id: @board.id, voter_id: @user.id, issue_low_id: low, issue_high_id: high,
+                  created_at: Time.current }, unique_by: :index_skips_unique_pair)
+  end
+
+  private
+
+  def record_vote!(choice)
     data = verified!
     low, high = Vote.ordered_pair(data.left_id, data.right_id)
     outcome = case choice
@@ -47,15 +60,6 @@ class VoteRecorder
       raise
     end
   end
-
-  def skip!
-    data = verified!
-    low, high = Vote.ordered_pair(data.left_id, data.right_id)
-    Skip.upsert({ board_id: @board.id, voter_id: @user.id, issue_low_id: low, issue_high_id: high,
-                  created_at: Time.current }, unique_by: :index_skips_unique_pair)
-  end
-
-  private
 
   def verified!
     data = Matchmaking::Token.verify(@token, board: @board, user: @user)

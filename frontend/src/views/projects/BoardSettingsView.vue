@@ -4,7 +4,15 @@ import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { ApiError, api } from '@/api/client'
-import { emptyFilter, type Board, type BoardFilter, type Facets, type Issue } from '@/api/types'
+import {
+  emptyFilter,
+  type Algorithm,
+  type Board,
+  type BoardFilter,
+  type Facets,
+  type Issue,
+} from '@/api/types'
+import { ALGORITHMS, ALGORITHM_PARAMS } from '@/lib/algorithms'
 import FilterBuilder from '@/components/FilterBuilder.vue'
 import FormField from '@/components/FormField.vue'
 import IssueRow from '@/components/IssueRow.vue'
@@ -22,7 +30,12 @@ const form = reactive({
   criterion_key: '',
   coverage_k: '3',
   revote_after_days: '',
+  algorithm: 'elo' as Algorithm,
+  decay_half_life_days: '',
+  visibility: 'voters' as Board['visibility'],
 })
+const algoParams = reactive<Record<string, string>>({})
+const paramSpecs = computed(() => ALGORITHM_PARAMS[form.algorithm])
 const filter = ref<BoardFilter>(emptyFilter())
 const facets = ref<Facets | null>(null)
 const preview = ref<{ count: number; sample: Issue[] } | null>(null)
@@ -43,7 +56,11 @@ async function load() {
         criterion_key: board.criterion_key,
         coverage_k: String(board.coverage_k),
         revote_after_days: board.revote_after_days ? String(board.revote_after_days) : '',
+        algorithm: board.algorithm as Algorithm,
+        decay_half_life_days: board.decay_half_life_days ? String(board.decay_half_life_days) : '',
+        visibility: board.visibility,
       })
+      for (const [key, value] of Object.entries(board.algo_params)) algoParams[key] = String(value)
       filter.value = board.filter
       await loadExcluded()
     }
@@ -83,7 +100,10 @@ async function save() {
   saving.value = true
   errors.value = {}
   failure.value = null
-  const payload = { board: { ...form, filter: filter.value } }
+  const params = Object.fromEntries(
+    paramSpecs.value.map((spec) => [spec.key, algoParams[spec.key] ?? '']),
+  )
+  const payload = { board: { ...form, algo_params: params, filter: filter.value } }
   try {
     const { board } = editing.value
       ? await api.patch<{ board: Board }>(`${base.value}/${props.boardId}`, payload)
@@ -160,6 +180,53 @@ onMounted(async () => {
         :help="t('board.revoteAfterHelp')"
         :errors="errors.revote_after_days"
       />
+    </section>
+
+    <section class="card" aria-labelledby="ranking-heading">
+      <h2 id="ranking-heading">{{ t('board.rankingSettings') }}</h2>
+      <div class="field">
+        <label for="board-algorithm">{{ t('board.algorithm') }}</label>
+        <select
+          id="board-algorithm"
+          v-model="form.algorithm"
+          aria-describedby="board-algorithm-help"
+        >
+          <option v-for="algorithm in ALGORITHMS" :key="algorithm" :value="algorithm">
+            {{ t(`algorithms.${algorithm}.name`) }}
+          </option>
+        </select>
+        <p id="board-algorithm-help" class="help">{{ t(`algorithms.${form.algorithm}.help`) }}</p>
+      </div>
+      <FormField
+        v-for="spec in paramSpecs"
+        :key="`${form.algorithm}-${spec.key}`"
+        v-model="algoParams[spec.key]"
+        type="number"
+        :label="t(`algorithms.params.${spec.key}`)"
+        :help="t(`algorithms.params.${spec.key}Help`, { default: spec.default })"
+        :placeholder="String(spec.default)"
+        :errors="errors.algo_params"
+      />
+      <FormField
+        v-model="form.decay_half_life_days"
+        type="number"
+        :label="t('board.decay')"
+        :help="t('board.decayHelp')"
+        :errors="errors.decay_half_life_days"
+      />
+      <div class="field">
+        <label for="board-visibility">{{ t('board.visibility') }}</label>
+        <select
+          id="board-visibility"
+          v-model="form.visibility"
+          aria-describedby="board-visibility-help"
+        >
+          <option v-for="v in ['public', 'voters', 'admins']" :key="v" :value="v">
+            {{ t(`board.visibilities.${v}`) }}
+          </option>
+        </select>
+        <p id="board-visibility-help" class="help">{{ t('board.visibilityHelp') }}</p>
+      </div>
     </section>
 
     <section class="card" aria-labelledby="filter-heading">

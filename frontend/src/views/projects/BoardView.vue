@@ -80,6 +80,9 @@ onMounted(load)
         <RouterLink v-if="board.can_vote" :to="`${$route.path}/vote`" class="btn btn-primary">{{
           t('vote.start')
         }}</RouterLink>
+        <RouterLink v-if="board.can_view_ranking" :to="`${$route.path}/ranking`" class="btn">{{
+          t('ranking.title')
+        }}</RouterLink>
         <RouterLink v-if="project?.can_admin" :to="`${$route.path}/settings`" class="btn">{{
           t('board.settings')
         }}</RouterLink>

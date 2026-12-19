@@ -19,6 +19,6 @@ class BoardMaterializer
       end
       @board.update_columns(issues_count: wanted.size, materialized_at: Time.current)
       { added: added.size, removed: removed.size, total: wanted.size }
-    end
+    end.tap { |result| Board.request_recompute(@board.id) if result[:added].positive? || result[:removed].positive? }
   end
 end

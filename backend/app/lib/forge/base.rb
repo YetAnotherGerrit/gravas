@@ -40,6 +40,10 @@ module Forge
     # Whether Gravas can create the repository webhook itself.
     def manages_webhooks?(_identity = nil) = false
 
+    # The identity's permission on the repository, normalized to one of
+    # RepositoryPermission::ROLES ("none" when the forge says no access).
+    def repository_role(repository, identity) = raise(NotImplementedError)
+
     private
 
     def http(base_url, headers = {})

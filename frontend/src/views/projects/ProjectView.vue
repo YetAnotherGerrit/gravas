@@ -8,6 +8,7 @@ import type { Project, Repository, User } from '@/api/types'
 import CopyField from '@/components/CopyField.vue'
 import FormField from '@/components/FormField.vue'
 import RepositoryPicker from '@/components/RepositoryPicker.vue'
+import WeightsEditor from '@/components/WeightsEditor.vue'
 import { formatDateTime } from '@/lib/format'
 
 const props = defineProps<{ slug: string }>()
@@ -210,6 +211,8 @@ onMounted(load)
         </button>
       </form>
     </section>
+
+    <WeightsEditor v-if="canAdmin" :project-slug="slug" />
 
     <section v-if="canAdmin" class="card">
       <button type="button" class="btn btn-danger" @click="deleteProject">
