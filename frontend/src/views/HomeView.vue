@@ -19,9 +19,6 @@ const session = useSessionStore()
     <p v-if="session.setup?.required && !session.isLoggedIn">
       <RouterLink to="/setup" class="btn btn-primary">{{ t('login.toSetup') }}</RouterLink>
     </p>
-    <p v-else-if="session.loaded && !session.isLoggedIn">
-      <RouterLink to="/login" class="btn btn-primary">{{ t('nav.login') }}</RouterLink>
-    </p>
   </section>
   <HomeBoards v-if="session.loaded && !session.isLoggedIn" public-only class="public" />
 </template>
