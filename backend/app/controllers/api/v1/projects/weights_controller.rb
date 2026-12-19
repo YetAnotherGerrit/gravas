@@ -51,13 +51,13 @@ module Api
         end
 
         def weights_json
-          voter_ids = Vote.where(project: @project).active.distinct.pluck(:voter_id)
+          voter_ids = @project.votes.active.distinct.pluck(:voter_id)
           ids = voter_ids | @project.weight_overrides.pluck(:user_id)
           resolver = Ranking::Weights.new(@project)
           roles = resolver.roles_for(ids)
           effective = resolver.for(ids)
           overrides = @project.weight_overrides.where(user_id: ids).pluck(:user_id, :weight).to_h
-          votes = Vote.where(project: @project).active.where(voter_id: ids).group(:voter_id).count
+          votes = @project.votes.active.where(voter_id: ids).group(:voter_id).count
           users = User.where(id: ids).includes(identities: :forge_instance).sort_by { [ -votes.fetch(it.id, 0), it.display_name.downcase ] }
           {
             role_weights: RepositoryPermission::ROLES.to_h { [ it, resolver.role_weight(it) ] },

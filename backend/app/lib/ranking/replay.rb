@@ -13,7 +13,7 @@ module Ranking
 
     def call
       issue_ids = @board.board_issues.order(:issue_id).pluck(:issue_id)
-      rows = @board.votes.active.where(issue_low_id: issue_ids, issue_high_id: issue_ids)
+      rows = @board.project.votes.active.where(issue_low_id: issue_ids, issue_high_id: issue_ids)
         .order(:created_at, :id).pluck(:id, :issue_low_id, :issue_high_id, :outcome, :voter_id, :created_at)
       weights = Weights.new(@board.project).for(rows.map { it[4] })
       matches = rows.filter_map do |_id, low, high, outcome, voter_id, at|

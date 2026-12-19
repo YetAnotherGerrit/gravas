@@ -70,16 +70,6 @@ class Board < ApplicationRecord
     BoardFilter.new(filter, project:)
   end
 
-  # Votes are shared by all boards of the project.
-  def votes
-    Vote.where(project_id:)
-  end
-
-  # Boards sharing this board's votes (including itself).
-  def sibling_ids
-    Board.where(project_id:).pluck(:id)
-  end
-
   # How long a decided (or skipped) pair stays out of a voter's queue; nil
   # means for good. revote_after_days wins, else the decay half-life.
   def revote_window

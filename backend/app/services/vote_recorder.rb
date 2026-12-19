@@ -21,7 +21,7 @@ class VoteRecorder
   def vote!(choice)
     raise Error, :invalid_choice unless CHOICES.include?(choice)
 
-    record_vote!(choice).tap { Board.request_recompute(@board.sibling_ids) }
+    record_vote!(choice).tap { Board.request_recompute(@board.project.board_ids) }
   end
 
   def skip!
@@ -47,7 +47,7 @@ class VoteRecorder
         raise Error, :matchup_used if Vote.exists?(matchup_nonce: data.nonce)
 
         now = Time.current
-        @board.votes.active.where(voter_id: @user.id, issue_low_id: low, issue_high_id: high)
+        @board.project.votes.active.where(voter_id: @user.id, issue_low_id: low, issue_high_id: high)
           .update_all(superseded_at: now)
         Vote.create!(project_id: @board.project_id, issue_low_id: low,
           issue_high_id: high, outcome:, voter: @user, origin_board: @board, matchup_nonce: data.nonce, created_at: now)

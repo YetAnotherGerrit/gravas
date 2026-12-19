@@ -55,7 +55,7 @@ module Matchmaking
     end
 
     def decided_pairs(ids)
-      scope = @board.votes.active.where(voter_id: @user.id, issue_low_id: ids, issue_high_id: ids)
+      scope = @board.project.votes.active.where(voter_id: @user.id, issue_low_id: ids, issue_high_id: ids)
       scope = scope.where(created_at: window_start..) if window_start
       scope.pluck(:issue_low_id, :issue_high_id, :created_at)
     end

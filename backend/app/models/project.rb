@@ -6,6 +6,7 @@ class Project < ApplicationRecord
   has_many :admins, -> { merge(ProjectMembership.admins) }, through: :memberships, source: :user
   has_many :boards, dependent: :destroy
   has_many :weight_overrides, dependent: :delete_all
+  has_many :votes # shared by all boards of the project
 
   normalizes :slug, with: ->(s) { s.to_s.strip.downcase }
 
