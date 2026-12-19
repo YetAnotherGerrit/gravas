@@ -327,7 +327,8 @@
     "openOnForge": "Open on {forge}",
     "by": "by {author}",
     "milestone": "Milestone {name}",
-    "assignees": "Assigned to {names}"
+    "assignees": "Assigned to {names}",
+    "type": "Type"
   },
   "vote": {
     "start": "Vote",

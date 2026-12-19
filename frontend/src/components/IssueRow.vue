@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 
 import type { Issue } from '@/api/types'
+import IssueTypeBadge from '@/components/IssueTypeBadge.vue'
 import LabelChip from '@/components/LabelChip.vue'
 
 defineProps<{ issue: Issue }>()
@@ -17,6 +18,7 @@ const { t } = useI18n()
       <span class="muted ref">{{ issue.repository }}#{{ issue.number }}</span>
     </div>
     <div class="meta">
+      <IssueTypeBadge v-if="issue.issue_type" :type="issue.issue_type" />
       <LabelChip
         v-for="label in issue.labels"
         :key="label.name"

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 
 import { ApiError, api } from '@/api/client'
 import type { RankingResponse } from '@/api/types'
+import IssueTypeBadge from '@/components/IssueTypeBadge.vue'
 import LabelChip from '@/components/LabelChip.vue'
 import { formatDateTime } from '@/lib/format'
 import { useSessionStore } from '@/stores/session'
@@ -112,7 +113,8 @@ onMounted(load)
               }}</a>
               <span class="muted ref">{{ entry.issue.repository }}#{{ entry.issue.number }}</span>
               <span v-if="entry.matches === 0" class="badge">{{ t('ranking.new') }}</span>
-              <div v-if="entry.issue.labels.length" class="labels">
+              <div v-if="entry.issue.issue_type || entry.issue.labels.length" class="labels">
+                <IssueTypeBadge v-if="entry.issue.issue_type" :type="entry.issue.issue_type" />
                 <LabelChip
                   v-for="label in entry.issue.labels"
                   :key="label.name"

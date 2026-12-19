@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Issue } from '@/api/types'
+import IssueTypeBadge from '@/components/IssueTypeBadge.vue'
 import LabelChip from '@/components/LabelChip.vue'
 
 defineProps<{ issue: Issue; chooseLabel: string; shortcut: string; disabled: boolean }>()
@@ -17,7 +18,8 @@ const expanded = ref(false)
     <h2 class="title">
       <a :href="issue.html_url" target="_blank" rel="noopener noreferrer">{{ issue.title }}</a>
     </h2>
-    <div v-if="issue.labels.length" class="labels">
+    <div v-if="issue.issue_type || issue.labels.length" class="labels">
+      <IssueTypeBadge v-if="issue.issue_type" :type="issue.issue_type" />
       <LabelChip
         v-for="label in issue.labels"
         :key="label.name"
