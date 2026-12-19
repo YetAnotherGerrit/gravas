@@ -7,6 +7,10 @@ declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean
     requiresAdmin?: boolean
+    /** Part of the Manage area (dark header, side menu). */
+    manage?: boolean
+    /** i18n key of the Manage page's heading. */
+    title?: string
     guestOnly?: boolean
   }
 }
@@ -31,6 +35,8 @@ export function createAppRouter() {
       },
       // Projects are separate: each has its own landing page (also without
       // login, e.g. linked from a README); only instance admins list them all.
+      // The landing page is the project's root; voting and managing are two
+      // separate areas below it.
       { path: '/projects', redirect: { name: 'admin-projects' } },
       {
         path: '/projects/:slug',
@@ -39,33 +45,17 @@ export function createAppRouter() {
         props: true,
       },
       {
-        path: '/projects/:slug/settings',
-        name: 'project-settings',
-        component: () => import('@/views/projects/ProjectSettingsView.vue'),
-        props: true,
-        meta: { requiresAuth: true },
-      },
-      {
-        path: '/projects/:slug/boards/new',
-        name: 'board-new',
-        component: () => import('@/views/projects/BoardSettingsView.vue'),
-        props: true,
-        meta: { requiresAuth: true },
-      },
-      {
+        // No requiresAuth: public boards (their ranking) are readable without
+        // login; the view asks for login when the API does.
         path: '/projects/:slug/boards/:boardId',
         name: 'board',
         component: () => import('@/views/projects/BoardView.vue'),
         props: true,
-        meta: { requiresAuth: true },
       },
       {
-        // No requiresAuth: public rankings are readable without login; the
-        // view sends visitors to the login page when the API asks for it.
+        // The ranking used to be a page of its own; links to it keep working.
         path: '/projects/:slug/boards/:boardId/ranking',
-        name: 'board-ranking',
-        component: () => import('@/views/projects/RankingView.vue'),
-        props: true,
+        redirect: (to) => ({ name: 'board', params: to.params }),
       },
       {
         path: '/projects/:slug/boards/:boardId/vote',
@@ -75,42 +65,113 @@ export function createAppRouter() {
         meta: { requiresAuth: true },
       },
       {
-        path: '/projects/:slug/boards/:boardId/settings',
-        name: 'board-settings',
-        component: () => import('@/views/projects/BoardSettingsView.vue'),
+        path: '/projects/:slug/manage',
+        component: () => import('@/views/manage/ManageLayout.vue'),
         props: true,
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, manage: true },
+        children: [
+          {
+            path: '',
+            name: 'manage',
+            redirect: (to) => ({ name: 'manage-general', params: to.params }),
+          },
+          {
+            path: 'general',
+            name: 'manage-general',
+            component: () => import('@/views/manage/ManageGeneral.vue'),
+            props: true,
+            meta: { title: 'manage.general' },
+          },
+          {
+            path: 'repositories',
+            name: 'manage-repositories',
+            component: () => import('@/views/manage/ManageRepositories.vue'),
+            props: true,
+            meta: { title: 'projects.repositories' },
+          },
+          {
+            path: 'admins',
+            name: 'manage-admins',
+            component: () => import('@/views/manage/ManageAdmins.vue'),
+            props: true,
+            meta: { title: 'projects.admins' },
+          },
+          {
+            path: 'voting',
+            name: 'manage-voting',
+            component: () => import('@/views/manage/ManageVoting.vue'),
+            props: true,
+            meta: { title: 'manage.votingRules' },
+          },
+          {
+            path: 'voters',
+            name: 'manage-voters',
+            component: () => import('@/views/manage/ManageVoters.vue'),
+            props: true,
+            meta: { title: 'manage.voters' },
+          },
+          {
+            path: 'boards/new',
+            name: 'manage-board-new',
+            component: () => import('@/views/projects/BoardSettingsView.vue'),
+            props: true,
+          },
+          {
+            path: 'boards/:boardId',
+            name: 'manage-board',
+            component: () => import('@/views/projects/BoardSettingsView.vue'),
+            props: true,
+          },
+        ],
+      },
+      // Earlier addresses of the settings pages.
+      {
+        path: '/projects/:slug/settings',
+        redirect: (to) => ({ name: 'manage-general', params: to.params }),
+      },
+      {
+        path: '/projects/:slug/boards/new',
+        redirect: (to) => ({ name: 'manage-board-new', params: to.params }),
+      },
+      {
+        path: '/projects/:slug/boards/:boardId/settings',
+        redirect: (to) => ({ name: 'manage-board', params: to.params }),
       },
       {
         path: '/admin',
-        component: () => import('@/views/AdminView.vue'),
-        meta: { requiresAuth: true, requiresAdmin: true },
+        component: () => import('@/views/manage/ManageLayout.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true, manage: true },
         children: [
-          { path: '', redirect: { name: 'admin-users' } },
+          { path: '', name: 'admin', redirect: { name: 'admin-users' } },
           {
             path: 'projects',
             name: 'admin-projects',
             component: () => import('@/views/projects/ProjectsView.vue'),
+            meta: { title: 'admin.projects' },
           },
           {
             path: 'users',
             name: 'admin-users',
             component: () => import('@/views/admin/AdminUsers.vue'),
+            meta: { title: 'admin.users' },
           },
           {
             path: 'forges',
             name: 'admin-forges',
             component: () => import('@/views/admin/AdminForges.vue'),
+            meta: { title: 'admin.forges' },
           },
           {
             path: 'audit',
             name: 'admin-audit',
             component: () => import('@/views/admin/AdminAudit.vue'),
+            meta: { title: 'admin.audit' },
           },
           {
             path: 'status',
             name: 'admin-status',
             component: () => import('@/views/admin/AdminStatus.vue'),
+            meta: { title: 'admin.status' },
           },
         ],
       },

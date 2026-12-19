@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 
 import { ApiError, api } from '@/api/client'
 import type { Board, MatchupResponse, VoteChoice } from '@/api/types'
+import BoardTabs from '@/components/BoardTabs.vue'
 import MatchupCard from '@/components/MatchupCard.vue'
 
 const props = defineProps<{ slug: string; boardId: string }>()
@@ -101,11 +102,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <p>
-    <RouterLink :to="`/projects/${slug}/boards/${boardId}`"
-      >← {{ board?.name ?? t('vote.back') }}</RouterLink
-    >
-  </p>
+  <BoardTabs
+    v-if="board"
+    :slug="slug"
+    :board-id="boardId"
+    :name="board.name"
+    :can-vote="true"
+    :can-view-ranking="board.can_view_ranking"
+  />
   <p v-if="failure" role="alert" class="notice danger">{{ failure }}</p>
   <p class="visually-hidden" aria-live="polite">{{ announcement }}</p>
 
@@ -171,9 +175,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           })
         }}
       </p>
-      <RouterLink :to="`/projects/${slug}/boards/${boardId}`" class="btn">{{
-        t('vote.backToBoard')
-      }}</RouterLink>
+      <RouterLink
+        v-if="board.can_view_ranking"
+        :to="`/projects/${slug}/boards/${boardId}`"
+        class="btn"
+        >{{ t('vote.seeRanking') }}</RouterLink
+      >
     </section>
   </template>
 </template>

@@ -10,7 +10,10 @@
     "account": "Account",
     "admin": "Admin",
     "logout": "Log out",
-    "userMenu": "Signed in as {name}"
+    "userMenu": "Signed in as {name}",
+    "manage": "Manage",
+    "mode": "Area",
+    "participate": "Participate"
   },
   "language": {
     "label": "Language",
@@ -20,21 +23,19 @@
   "home": {
     "title": "Welcome to Gravas",
     "intro": "Gravas helps maintainers prioritize issues by asking the people who matter a simple question: which of these two should we tackle first?",
-    "boardsTitle": "Your boards",
-    "boardsIntro": "Compare issues on these boards to help decide what comes first.",
-    "noBoards": "You are not taking part in any project yet. Projects share their own address, for example in their README; open it to vote.",
     "createProject": "Create a project",
-    "loadingBoards": "Loading boards…",
     "issues": "{count} issues",
     "vote": "Vote",
     "continue": "Continue voting",
-    "view": "View board",
     "status": {
       "in_progress": "{percent}% done",
       "not_started": "Not started",
       "done": "Done",
       "empty": "Not enough issues yet"
-    }
+    },
+    "noProjects": "Nothing here yet. Projects link to their Gravas page from their README or forum: follow that link to start voting.",
+    "projectsTitle": "Your projects",
+    "youManage": "you manage it"
   },
   "notFound": {
     "title": "Page not found",
@@ -61,7 +62,8 @@
     "search": "Search",
     "previous": "Previous",
     "next": "Next",
-    "pageOf": "Page {page} of {pages}"
+    "pageOf": "Page {page} of {pages}",
+    "pagination": "Pages"
   },
   "login": {
     "title": "Log in",
@@ -156,8 +158,6 @@
     "app": "GitHub App {slug}"
   },
   "admin": {
-    "title": "Instance admin",
-    "tabs": "Admin sections",
     "users": "Users",
     "forges": "Forges",
     "audit": "Audit log",
@@ -204,7 +204,6 @@
     "description": "Description",
     "createSubmit": "Create project",
     "counts": "{repos} repositories · {boards} boards",
-    "back": "All projects",
     "boards": "Boards",
     "noBoards": "No boards yet.",
     "newBoard": "New board",
@@ -237,7 +236,6 @@
     "removeAdmin": "Remove",
     "deleteProject": "Delete project",
     "deleteConfirm": "Delete the project {name} with all its boards? This cannot be undone.",
-    "settings": "Project settings",
     "errors": {
       "no_identity": "Link an account on this forge first (Account page).",
       "not_repo_admin": "You need admin rights on this repository (GitLab: Maintainer or Owner).",
@@ -273,9 +271,10 @@
     "uninvite": "Remove",
     "loginToVote": "Log in to compare issues and help decide what comes first.",
     "noPublicBoards": "This project has no public rankings. Log in to see its boards.",
-    "settingsOf": "Settings: {name}",
     "adminsOnly": "Only the project's admins can change its settings.",
-    "notFound": "This project does not exist."
+    "notFound": "This project does not exist.",
+    "defaultIntro": "Help decide what comes first: pick the more important of two issues, as often as you like.",
+    "rankingPrivate": "ranking not public"
   },
   "picker": {
     "forge": "Forge",
@@ -377,6 +376,16 @@
         "visibility": "ranking visibility",
         "writeback": "write-back"
       }
+    },
+    "issuesHelp": "All issues currently on the board. Exclude the ones that should not be compared.",
+    "sections": "Sections of {board}",
+    "tabs": {
+      "general": "General",
+      "issues": "Issues",
+      "ranking": "Ranking",
+      "writeback": "Write-back",
+      "history": "History",
+      "hasErrors": "(has errors)"
     }
   },
   "issue": {
@@ -388,7 +397,6 @@
   },
   "vote": {
     "start": "Vote",
-    "back": "Back to the board",
     "chooseLeft": "This one",
     "chooseRight": "This one",
     "tie": "Equally important",
@@ -400,7 +408,6 @@
     "doneText": "Thank you! You compared {votes} pairs, enough for every issue on this board.",
     "tooFew": "This board needs at least two issues before you can compare them.",
     "nextEligible": "New comparisons become available on {date}.",
-    "backToBoard": "Back to the board",
     "noDescription": "No description.",
     "showMore": "Show more",
     "showLess": "Show less",
@@ -412,11 +419,12 @@
       "not_member": "Only members of this project (Triage/Reporter or higher) can vote.",
       "not_invited": "Voting in this project is by invitation only.",
       "account_too_new": "Your forge account is too new to vote in this project."
-    }
+    },
+    "seeRanking": "See the ranking",
+    "title": "Vote"
   },
   "ranking": {
     "title": "Ranking",
-    "heading": "Ranking: {board}",
     "meta": "{votes} votes · confidence {confidence}% · {algorithm} · updated {time}",
     "pending": "new votes are being counted",
     "empty": "No ranking yet. It appears shortly after the first votes.",
@@ -427,7 +435,9 @@
     "matches": "Comparisons",
     "new": "new",
     "uncertaintyHelp": "Uncertainty: the true score is probably within this range.",
-    "loginRequired": "This ranking is only visible after login."
+    "loginRequired": "This ranking is only visible after login.",
+    "unranked": "not ranked yet",
+    "privateNote": "Only the project's admins see this board's ranking. Your votes count all the same."
   },
   "algorithms": {
     "elo": {
@@ -532,5 +542,27 @@
     "neverRun": "Not written yet.",
     "writeNow": "Write now",
     "started": "Started. This can take a few minutes."
+  },
+  "manage": {
+    "danger": "Delete",
+    "descriptionHelp": "Shown at the top of the landing page.",
+    "details": "Name and description",
+    "general": "General",
+    "instance": "Instance",
+    "landing": "Landing page",
+    "landingHelp": "The project's own page. Link it from the repository's README or your community forum.",
+    "landingUrl": "Address",
+    "menu": "Manage",
+    "project": "Project",
+    "save": "Save",
+    "saved": "Saved.",
+    "voters": "Voters & weights",
+    "votingRules": "Voting rules"
+  },
+  "switcher": {
+    "boards": "no boards | 1 board | {count} boards",
+    "none": "You don't take part in any project yet.",
+    "open": "Switch project",
+    "title": "Your projects"
   }
 }

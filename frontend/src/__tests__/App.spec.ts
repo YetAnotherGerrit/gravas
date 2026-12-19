@@ -62,7 +62,7 @@ describe('App', () => {
     mockApi({ 'GET /meta': [200, meta], 'GET /session': [200, sessionResponse()] })
     let wrapper = await mountApp('/')
     expect(wrapper.get('[data-testid=user-area]').text()).toContain('Log in')
-    expect(wrapper.find('nav a[href="/admin"]').exists()).toBe(false)
+    expect(wrapper.find('header a[href="/admin"]').exists()).toBe(false)
     wrapper.unmount()
 
     mockApi({
@@ -71,7 +71,8 @@ describe('App', () => {
     })
     wrapper = await mountApp('/')
     expect(wrapper.get('[data-testid=user-area]').text()).toContain('Octo Cat')
-    expect(wrapper.find('nav a[href="/admin"]').exists()).toBe(true)
+    expect(wrapper.get('[data-testid=mode-manage]').attributes('href')).toBe('/admin')
+    expect(wrapper.get('[data-testid=mode-participate]').attributes('aria-current')).toBe('page')
   })
 
   it('logs out', async () => {

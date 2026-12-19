@@ -30,7 +30,7 @@ async function create() {
   errors.value = {}
   try {
     const { project } = await api.post<{ project: Project }>('/projects', { project: form })
-    await router.push(`/projects/${project.slug}`)
+    await router.push(`/projects/${project.slug}/manage/repositories`)
   } catch (e) {
     errors.value = e instanceof ApiError ? e.fields : {}
   } finally {

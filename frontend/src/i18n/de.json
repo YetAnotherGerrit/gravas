@@ -10,7 +10,10 @@
     "account": "Konto",
     "admin": "Admin",
     "logout": "Abmelden",
-    "userMenu": "Angemeldet als {name}"
+    "userMenu": "Angemeldet als {name}",
+    "manage": "Verwalten",
+    "mode": "Bereich",
+    "participate": "Mitmachen"
   },
   "language": {
     "label": "Sprache",
@@ -20,21 +23,19 @@
   "home": {
     "title": "Willkommen bei Gravas",
     "intro": "Gravas hilft Maintainern, Issues zu priorisieren, indem es den Menschen, auf die es ankommt, eine einfache Frage stellt: Welches der beiden sollten wir zuerst angehen?",
-    "boardsTitle": "Deine Boards",
-    "boardsIntro": "Vergleiche Issues auf diesen Boards und hilf zu entscheiden, was zuerst kommt.",
-    "noBoards": "Du nimmst noch an keinem Projekt teil. Projekte teilen ihre eigene Adresse, zum Beispiel in ihrer README; öffne sie, um abzustimmen.",
     "createProject": "Projekt anlegen",
-    "loadingBoards": "Boards werden geladen…",
     "issues": "{count} Issues",
     "vote": "Abstimmen",
     "continue": "Weiter abstimmen",
-    "view": "Board ansehen",
     "status": {
       "in_progress": "{percent} % erledigt",
       "not_started": "Noch nicht begonnen",
       "done": "Erledigt",
       "empty": "Noch nicht genug Issues"
-    }
+    },
+    "noProjects": "Noch nichts hier. Projekte verlinken ihre Gravas-Seite in ihrer README oder ihrem Forum: Folge diesem Link, um abzustimmen.",
+    "projectsTitle": "Deine Projekte",
+    "youManage": "du verwaltest es"
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -61,7 +62,8 @@
     "search": "Suchen",
     "previous": "Zurück",
     "next": "Weiter",
-    "pageOf": "Seite {page} von {pages}"
+    "pageOf": "Seite {page} von {pages}",
+    "pagination": "Seiten"
   },
   "login": {
     "title": "Anmelden",
@@ -156,8 +158,6 @@
     "app": "GitHub App {slug}"
   },
   "admin": {
-    "title": "Instanz-Verwaltung",
-    "tabs": "Verwaltungsbereiche",
     "users": "Benutzer",
     "forges": "Forges",
     "audit": "Audit-Log",
@@ -204,7 +204,6 @@
     "description": "Beschreibung",
     "createSubmit": "Projekt anlegen",
     "counts": "{repos} Repositories · {boards} Boards",
-    "back": "Alle Projekte",
     "boards": "Boards",
     "noBoards": "Noch keine Boards.",
     "newBoard": "Neues Board",
@@ -237,7 +236,6 @@
     "removeAdmin": "Entfernen",
     "deleteProject": "Projekt löschen",
     "deleteConfirm": "Projekt {name} mit allen Boards löschen? Das lässt sich nicht rückgängig machen.",
-    "settings": "Projekteinstellungen",
     "errors": {
       "no_identity": "Verknüpfe zuerst ein Konto auf dieser Forge (Konto-Seite).",
       "not_repo_admin": "Du brauchst Admin-Rechte für dieses Repository (GitLab: Maintainer oder Owner).",
@@ -273,9 +271,10 @@
     "uninvite": "Entfernen",
     "loginToVote": "Melde dich an, um Issues zu vergleichen und mitzuentscheiden, was zuerst kommt.",
     "noPublicBoards": "Dieses Projekt hat keine öffentlichen Rankings. Melde dich an, um seine Boards zu sehen.",
-    "settingsOf": "Einstellungen: {name}",
     "adminsOnly": "Nur die Admins des Projekts können seine Einstellungen ändern.",
-    "notFound": "Dieses Projekt gibt es nicht."
+    "notFound": "Dieses Projekt gibt es nicht.",
+    "defaultIntro": "Hilf mit zu entscheiden, was zuerst kommt: Wähle von zwei Issues das wichtigere, so oft du magst.",
+    "rankingPrivate": "Ranking nicht öffentlich"
   },
   "picker": {
     "forge": "Forge",
@@ -377,6 +376,16 @@
         "visibility": "Sichtbarkeit des Rankings",
         "writeback": "Rückschreiben"
       }
+    },
+    "issuesHelp": "Alle Issues, die gerade auf dem Board sind. Schließe die aus, die nicht verglichen werden sollen.",
+    "sections": "Bereiche von {board}",
+    "tabs": {
+      "general": "Allgemein",
+      "issues": "Issues",
+      "ranking": "Ranking",
+      "writeback": "Rückschreiben",
+      "history": "Verlauf",
+      "hasErrors": "(enthält Fehler)"
     }
   },
   "issue": {
@@ -388,7 +397,6 @@
   },
   "vote": {
     "start": "Abstimmen",
-    "back": "Zurück zum Board",
     "chooseLeft": "Dieses",
     "chooseRight": "Dieses",
     "tie": "Gleich wichtig",
@@ -400,7 +408,6 @@
     "doneText": "Danke! Du hast {votes} Paare verglichen, genug für jedes Issue auf diesem Board.",
     "tooFew": "Dieses Board braucht mindestens zwei Issues, bevor du sie vergleichen kannst.",
     "nextEligible": "Neue Vergleiche gibt es ab dem {date}.",
-    "backToBoard": "Zurück zum Board",
     "noDescription": "Keine Beschreibung.",
     "showMore": "Mehr anzeigen",
     "showLess": "Weniger anzeigen",
@@ -412,11 +419,12 @@
       "not_member": "Nur Mitglieder dieses Projekts (ab Triage/Reporter) können abstimmen.",
       "not_invited": "In diesem Projekt kann nur mit Einladung abgestimmt werden.",
       "account_too_new": "Dein Forge-Konto ist zu neu, um in diesem Projekt abzustimmen."
-    }
+    },
+    "seeRanking": "Zum Ranking",
+    "title": "Abstimmen"
   },
   "ranking": {
     "title": "Rangliste",
-    "heading": "Rangliste: {board}",
     "meta": "{votes} Stimmen · Konfidenz {confidence} % · {algorithm} · aktualisiert {time}",
     "pending": "neue Stimmen werden gezählt",
     "empty": "Noch keine Rangliste. Sie erscheint kurz nach den ersten Stimmen.",
@@ -427,7 +435,9 @@
     "matches": "Vergleiche",
     "new": "neu",
     "uncertaintyHelp": "Unsicherheit: Die tatsächliche Wertung liegt wahrscheinlich in diesem Bereich.",
-    "loginRequired": "Dieses Ranking ist erst nach der Anmeldung sichtbar."
+    "loginRequired": "Dieses Ranking ist erst nach der Anmeldung sichtbar.",
+    "unranked": "noch nicht eingestuft",
+    "privateNote": "Das Ranking dieses Boards sehen nur die Admins des Projekts. Deine Stimmen zählen trotzdem."
   },
   "algorithms": {
     "elo": {
@@ -532,5 +542,27 @@
     "neverRun": "Noch nicht geschrieben.",
     "writeNow": "Jetzt schreiben",
     "started": "Gestartet. Das kann einige Minuten dauern."
+  },
+  "manage": {
+    "danger": "Löschen",
+    "descriptionHelp": "Steht oben auf der Startseite des Projekts.",
+    "details": "Name und Beschreibung",
+    "general": "Allgemein",
+    "instance": "Instanz",
+    "landing": "Startseite",
+    "landingHelp": "Die eigene Seite des Projekts. Verlinke sie in der README des Repositorys oder in deinem Community-Forum.",
+    "landingUrl": "Adresse",
+    "menu": "Verwalten",
+    "project": "Projekt",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "voters": "Abstimmende & Gewichte",
+    "votingRules": "Abstimmungsregeln"
+  },
+  "switcher": {
+    "boards": "keine Boards | 1 Board | {count} Boards",
+    "none": "Du machst noch bei keinem Projekt mit.",
+    "open": "Projekt wechseln",
+    "title": "Deine Projekte"
   }
 }

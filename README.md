@@ -136,14 +136,20 @@ exactly one Gravas user, so nobody can vote twice.
 
 Instance admins create **projects** under **Admin → Projects**; the creator
 becomes the project's first admin and can add others. Projects are kept
-separate: each has its own page at `/projects/<address>`, meant to be linked
-from the repository's README or community, and only instance admins see a list
-of all projects. The project page looks the same for everyone: its
-description and the boards the visitor can see (without login, those with a
-public ranking). Project admins manage the project on a separate settings page
-linked from there. After login, the home page lists the boards of the projects
-a person takes part in (as admin or voter). Logging out keeps you on pages that
-work without login and otherwise returns you to the project's page.
+separate: each has its own landing page at `/projects/<address>`, meant to be
+linked from the repository's README or community, and only instance admins see
+a list of all projects. The landing page is the project's root and looks the
+same for everyone: its description and the boards the visitor can see (without
+login, those with a public ranking), with each voter's own progress.
+
+The header shows the project's name, which always leads back to the landing
+page, and a menu to switch between the projects you take part in. Voting and
+managing are separate areas: project admins switch between them with the
+**Participate / Manage** toggle in the header. **Manage** holds the project's
+settings (general, repositories, admins, voting rules, voters and weights), its
+boards' settings and, for instance admins, the instance settings. The address
+of the instance itself (`/`) lists your projects. Logging out keeps you on pages
+that work without login and otherwise returns you to the project's landing page.
 
 Project admins add repositories they administer on the forge (GitHub: admin;
 GitLab: Maintainer or Owner):
@@ -152,7 +158,7 @@ GitLab: Maintainer or Owner):
   repository picker links to the installation page.
 - **GitLab:** Gravas reads issues with the token of the admin who connected the
   repository. To let Gravas create the webhook itself, grant GitLab write access
-  (`api` scope) from the picker; otherwise the project page shows the webhook URL
+  (`api` scope) from the picker; otherwise **Manage → Repositories** shows the webhook URL
   and secret token to add by hand.
 
 Issues sync by webhook and, as a fallback, by polling every

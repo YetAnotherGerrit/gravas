@@ -9,9 +9,11 @@ module Api
       before_action :require_project_admin!, only: %i[update destroy]
 
       # All projects for instance admins; everyone else gets the projects they
-      # take part in.
+      # take part in. With ?mine=1 instance admins get only theirs too (home
+      # page and project switcher).
       def index
-        projects = current_user.instance_admin? ? Project.all : Project.involving(current_user)
+        all = current_user.instance_admin? && params[:mine].blank?
+        projects = all ? Project.all : Project.involving(current_user)
         projects = projects.includes(:project_repositories, :boards).order(:name)
         render json: { projects: projects.map { project_json(it) } }
       end

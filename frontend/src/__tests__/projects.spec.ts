@@ -81,6 +81,7 @@ describe('board settings', () => {
     mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, session],
+      'GET /projects/core': [200, { project }],
       'GET /projects/core/facets': [200, facets],
       'POST /projects/core/boards/preview': (init) => {
         previews.push(JSON.parse(String(init?.body)).filter)
@@ -116,7 +117,7 @@ describe('board settings', () => {
     })
     vi.useRealTimers()
     await vi.waitFor(() =>
-      expect(wrapper.router.currentRoute.value.fullPath).toBe('/projects/core/boards/9'),
+      expect(wrapper.router.currentRoute.value.fullPath).toBe('/projects/core/manage/boards/9'),
     )
   })
 })
@@ -141,7 +142,7 @@ describe('project landing page without login', () => {
     const wrapper = await mountApp('/projects/core')
     expect(wrapper.get('h1').text()).toBe('Core')
     expect(wrapper.text()).toContain('Our backlog')
-    expect(wrapper.get('a[href="/projects/core/boards/4/ranking"]').text()).toBe('Roadmap')
+    expect(wrapper.get('a[href="/projects/core/boards/4"]').text()).toBe('Roadmap')
     expect(wrapper.get('[data-testid=login-hint]').find('a').exists()).toBe(false)
     expect(wrapper.get('[data-testid=user-area] a').attributes('href')).toBe(
       '/login?return_to=/projects/core',
@@ -155,20 +156,100 @@ describe('project landing page without login', () => {
 })
 
 describe('project page when logged in', () => {
-  it('looks the same for admins, with links to settings and a new board', async () => {
+  it('looks the same for admins; managing is a separate area in the header', async () => {
     mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, session],
       'GET /projects/core': [
         200,
-        { project: { ...project, boards: [{ id: 4, name: 'Roadmap', issues_count: 9 }] } },
+        {
+          project: {
+            ...project,
+            boards: [
+              { id: 4, name: 'Roadmap', issues_count: 9, can_vote: true, can_view_ranking: true },
+            ],
+          },
+        },
+      ],
+      'GET /boards': [
+        200,
+        {
+          boards: [
+            {
+              id: 4,
+              name: 'Roadmap',
+              project: { slug: 'core', name: 'Core' },
+              status: 'in_progress',
+              progress: { covered: 6, target: 12, percent: 50 },
+            },
+          ],
+        },
       ],
     })
     const wrapper = await mountApp('/projects/core')
     expect(wrapper.get('a[href="/projects/core/boards/4"]').text()).toBe('Roadmap')
-    expect(wrapper.get('a[href="/projects/core/settings"]').text()).toBe('Project settings')
-    expect(wrapper.find('a[href="/projects/core/boards/new"]').exists()).toBe(true)
-    expect(wrapper.find('[aria-labelledby=repos-heading]').exists()).toBe(false)
+    const card = wrapper.get('[data-testid=project-board-4]')
+    expect(card.text()).toContain('50% done')
+    expect(card.get('a.btn-primary').attributes('href')).toBe('/projects/core/boards/4/vote')
+    expect(card.get('a.btn-primary').text()).toContain('Continue voting')
+    expect(wrapper.find('main a[href*="/manage"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid=mode-participate]').attributes('aria-current')).toBe('page')
+    expect(wrapper.get('[data-testid=mode-manage]').attributes('href')).toBe(
+      '/projects/core/manage',
+    )
+    expect(wrapper.get('[data-testid=project-root]').attributes('href')).toBe('/projects/core')
+  })
+
+  it("switches between the user's projects in the header", async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, session],
+      'GET /projects/core': [200, { project }],
+      'GET /projects/web': [
+        200,
+        { project: { ...project, slug: 'web', name: 'Website', can_admin: false } },
+      ],
+      'GET /projects?mine=1': [
+        200,
+        {
+          projects: [
+            { ...project, boards_count: 2 },
+            { ...project, slug: 'web', name: 'Website', can_admin: false },
+          ],
+        },
+      ],
+    })
+    const wrapper = await mountApp('/projects/core')
+    const toggle = wrapper.get('[data-testid=project-switcher]')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    await toggle.trigger('click')
+    await flushPromises()
+    const links = wrapper.findAll('#project-switcher-list a')
+    expect(links.map((a) => a.attributes('href'))).toEqual(['/projects/core', '/projects/web'])
+    expect(links[0]!.attributes('aria-current')).toBe('true')
+    await wrapper.get('#project-switcher-list').trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('#project-switcher-list').exists()).toBe(false)
+
+    // Switching loads the other project's page right away.
+    await toggle.trigger('click')
+    await flushPromises()
+    await wrapper.findAll('#project-switcher-list a')[1]!.trigger('click')
+    await flushPromises()
+    expect(wrapper.router.currentRoute.value.fullPath).toBe('/projects/web')
+    expect(wrapper.get('h1').text()).toBe('Website')
+    expect(wrapper.get('[data-testid=project-root]').text()).toBe('Website')
+    expect(wrapper.find('[data-testid=mode-manage]').exists()).toBe(false)
+  })
+
+  it('keeps voters out of the Manage area', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, session],
+      'GET /projects/core': [200, { project: { ...project, can_admin: false } }],
+    })
+    const wrapper = await mountApp('/projects/core/manage/repositories')
+    expect(wrapper.find('[data-testid=manage-refused]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid=mode-manage]').exists()).toBe(false)
   })
 
   it('logging out on the settings page leads to the project page', async () => {
@@ -185,7 +266,7 @@ describe('project page when logged in', () => {
       'GET /projects/core/admins': [200, { admins: [admin] }],
       'GET /projects/core/weights': [200, { role_weights: {}, voters: [] }],
     })
-    const wrapper = await mountApp('/projects/core/settings')
+    const wrapper = await mountApp('/projects/core/manage/repositories')
     expect(wrapper.find('[aria-labelledby=repos-heading]').exists()).toBe(true)
     await wrapper.get('[data-testid=user-area] button').trigger('click')
     await flushPromises()
@@ -243,6 +324,9 @@ describe('project settings page', () => {
       }),
     )
     const wrapper = await mountApp('/projects/core/settings')
+    expect(wrapper.router.currentRoute.value.fullPath).toBe('/projects/core/manage/general')
+    await wrapper.router.push('/projects/core/manage/voting')
+    await flushPromises()
     const section = wrapper.get('[aria-labelledby=voting-settings-heading]')
     const field = (label: string) => {
       const el = section.findAll('label').find((l) => l.text().startsWith(label))!
@@ -285,7 +369,7 @@ describe('project settings page', () => {
         ],
       }),
     )
-    const wrapper = await mountApp('/projects/core/settings')
+    const wrapper = await mountApp('/projects/core/manage/voting')
     const list = () => wrapper.get('[data-testid=invites]')
     expect(list().text()).toContain('github.com:ada')
     const form = wrapper.get('form.add-invite')
@@ -309,7 +393,7 @@ describe('project settings page', () => {
         },
       }),
     )
-    const wrapper = await mountApp('/projects/core/settings')
+    const wrapper = await mountApp('/projects/core/manage/repositories')
     await wrapper
       .findAll('button')
       .find((b) => b.text() === 'Add repository')!
@@ -337,7 +421,7 @@ describe('project settings page', () => {
         ],
       }),
     )
-    const wrapper = await mountApp('/projects/core/settings')
+    const wrapper = await mountApp('/projects/core/manage/repositories')
     await wrapper
       .findAll('button')
       .find((b) => b.text() === 'Add repository')!

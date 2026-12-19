@@ -67,28 +67,33 @@ const ranking = {
       },
     },
     { rank: 2, score: 1500, uncertainty: 350, matches: 0, issue: issue(1) },
+    { rank: null, score: null, uncertainty: null, matches: 0, issue: issue(3) },
   ],
   page: 1,
   per_page: 50,
-  total: 2,
+  total: 3,
 }
 
-describe('ranking page', () => {
-  it('shows a public ranking without login', async () => {
+describe('board page', () => {
+  it('shows a public ranking without login, issues added since at the end', async () => {
     mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, sessionResponse()],
       'GET /projects/core/boards/4/ranking?page=1': [200, ranking],
     })
+    // The ranking's former address still works.
     const wrapper = await mountApp('/projects/core/boards/4/ranking')
+    expect(wrapper.router.currentRoute.value.fullPath).toBe('/projects/core/boards/4')
     const rows = wrapper.findAll('[data-testid=ranking-table] tbody tr')
-    expect(rows).toHaveLength(2)
+    expect(rows).toHaveLength(3)
     expect(rows[0]!.text()).toContain('Issue 2')
     expect(rows[0]!.text()).toContain('1532')
     expect(rows[0]!.get('.issue-type').text()).toBe('Type: Bug')
     expect(rows[0]!.get('.issue-type').attributes('style')).toContain('background-color')
     expect(rows[1]!.find('.issue-type').exists()).toBe(false)
     expect(rows[1]!.text()).toContain('new')
+    expect(rows[2]!.text()).toContain('not ranked yet')
+    expect(rows[2]!.get('.rank').text()).toBe('–')
     expect(wrapper.get('[data-testid=ranking-meta]').text()).toContain('7 votes · confidence 42%')
     expect(wrapper.get('[data-testid=ranking-meta]').text()).toContain('being counted')
   })
@@ -99,14 +104,37 @@ describe('ranking page', () => {
       'GET /session': [200, sessionResponse({ forges: [github] })],
       'GET /projects/core/boards/4/ranking?page=1': [401, { error: { code: 'unauthenticated' } }],
     })
-    const wrapper = await mountApp('/projects/core/boards/4/ranking')
+    const wrapper = await mountApp('/projects/core/boards/4')
     await vi.waitFor(() =>
       expect(wrapper.text()).toContain('This ranking is only visible after login.'),
     )
-    expect(wrapper.router.currentRoute.value.name).toBe('board-ranking')
+    expect(wrapper.router.currentRoute.value.name).toBe('board')
     expect(wrapper.get('[data-testid=user-area] a').attributes('href')).toBe(
-      '/login?return_to=/projects/core/boards/4/ranking',
+      '/login?return_to=/projects/core/boards/4',
     )
+  })
+
+  it('shows voters the plain issue list where the ranking is for admins only', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ user: makeUser(), forges: [github] })],
+      'GET /projects/core': [200, { project: { slug: 'core', name: 'Core', can_admin: false } }],
+      'GET /projects/core/boards/4/ranking?page=1': [404, { error: { code: 'not_found' } }],
+      'GET /projects/core/boards/4': [
+        200,
+        { board: { ...ranking.board, can_view_ranking: false, issues_count: 1 } },
+      ],
+      'GET /projects/core/boards/4/issues?page=1': [
+        200,
+        { issues: [issue(1)], page: 1, per_page: 50, total: 1 },
+      ],
+    })
+    const wrapper = await mountApp('/projects/core/boards/4')
+    await flushPromises()
+    expect(wrapper.find('[data-testid=ranking-table]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid=ranking-private]').text()).toContain('Only the project')
+    expect(wrapper.get('[data-testid=board-issues]').text()).toContain('Issue 1')
+    expect(wrapper.get('.board-tabs').text()).toContain('Issues')
   })
 })
 
@@ -122,7 +150,7 @@ describe('board settings: ranking', () => {
       ],
       'GET /projects/core': [
         200,
-        { project: { slug: 'core', name: 'Core', revote_after_days: null } },
+        { project: { slug: 'core', name: 'Core', revote_after_days: null, can_admin: true } },
       ],
       'GET /projects/core/boards/4': [200, { board }],
       'GET /projects/core/boards/4/issues?excluded=1': [200, { issues: [] }],
@@ -180,7 +208,7 @@ describe('board settings: ranking', () => {
       ],
       'GET /projects/core': [
         200,
-        { project: { slug: 'core', name: 'Core', revote_after_days: null } },
+        { project: { slug: 'core', name: 'Core', revote_after_days: null, can_admin: true } },
       ],
       'GET /projects/core/boards/4': [200, { board }],
       'GET /projects/core/boards/4/issues?excluded=1': [200, { issues: [] }],
@@ -239,7 +267,7 @@ describe('board settings: ranking', () => {
       ],
       'GET /projects/core': [
         200,
-        { project: { slug: 'core', name: 'Core', revote_after_days: null } },
+        { project: { slug: 'core', name: 'Core', revote_after_days: null, can_admin: true } },
       ],
       'GET /projects/core/boards/4': [
         200,

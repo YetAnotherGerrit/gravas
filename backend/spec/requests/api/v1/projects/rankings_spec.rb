@@ -31,6 +31,19 @@ RSpec.describe "Rankings, visibility and weights API" do
       expect(json["snapshot"]).to include("votes_count" => 1, "algorithm" => "elo")
     end
 
+    it "lists issues added since the last computation after the ranked ones" do
+      added = create(:issue, repository:, title: "Brand new")
+      BoardMaterializer.new(board).call
+      get url
+      expect(json["total"]).to eq(4)
+      expect(json["ranking"].map { it["rank"] }).to eq([ 1, 2, 3, nil ])
+      expect(json["ranking"].last).to include("score" => nil, "matches" => 0)
+      expect(json["ranking"].last["issue"]["id"]).to eq(added.id)
+
+      get url, params: { q: "brand" }
+      expect(json["ranking"].map { it["issue"]["id"] }).to eq([ added.id ])
+    end
+
     it "asks for login on voter-only boards and hides admin-only ones" do
       board.update!(visibility: "voters")
       get url

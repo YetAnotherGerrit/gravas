@@ -221,9 +221,10 @@ export interface WritebackOptions {
 export type Algorithm = 'elo' | 'glicko2' | 'bradley_terry' | 'weng_lin'
 
 export interface RankingEntry {
-  rank: number
-  score: number
-  uncertainty: number
+  // null: on the board, but added after the ranking was last computed.
+  rank: number | null
+  score: number | null
+  uncertainty: number | null
   matches: number
   issue: Issue
 }

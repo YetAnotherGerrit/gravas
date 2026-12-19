@@ -48,6 +48,9 @@ RSpec.describe "Projects API" do
       user.update!(instance_admin: true)
       get "/api/v1/projects"
       expect(json["projects"].size).to eq(4)
+
+      get "/api/v1/projects", params: { mine: 1 }
+      expect(json["projects"].size).to eq(3)
     end
 
     it "shows the landing page without login, with boards whose ranking is public" do
