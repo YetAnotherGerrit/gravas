@@ -1,0 +1,79 @@
+name: Bug report
+description: Something in Gravas doesn't work as it should.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Problems with issues not syncing from GitHub or GitLab have their own form.
+        **Security vulnerabilities** must not be reported here; see the security policy instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a board as a voter
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Gravas version
+      description: The image tag or commit you run, e.g. `edge` or `454436d`.
+    validations:
+      required: true
+  - type: dropdown
+    id: deployment
+    attributes:
+      label: Deployment
+      options:
+        - Docker Compose (deploy/compose.yaml)
+        - Docker Swarm
+        - Other (please describe below)
+    validations:
+      required: true
+  - type: dropdown
+    id: forge
+    attributes:
+      label: Forge involved
+      multiple: true
+      options:
+        - github.com
+        - gitlab.com
+        - Self-hosted GitLab
+        - Not forge-related
+    validations:
+      required: true
+  - type: input
+    id: forge-version
+    attributes:
+      label: Self-hosted GitLab version
+      description: Only if you use a self-hosted GitLab.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and operating system
+      placeholder: Firefox 150 on Linux
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        Output of `docker compose logs web jobs` around the time of the problem.
+        **Remove tokens, secrets and private issue content before posting.**
+      render: text

@@ -1,0 +1,88 @@
+name: Sync or webhook problem
+description: Issues from GitHub or GitLab are missing, outdated or not updating.
+type: Bug
+labels: ["area: sync"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gravas keeps issues up to date through webhooks, with polling as a fallback.
+        The answers below help tell the two apart.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What is wrong?
+      description: Which issues are missing or outdated, and since when?
+    validations:
+      required: true
+  - type: dropdown
+    id: forge
+    attributes:
+      label: Forge
+      options:
+        - github.com
+        - gitlab.com
+        - Self-hosted GitLab
+    validations:
+      required: true
+  - type: input
+    id: forge-version
+    attributes:
+      label: Self-hosted GitLab version
+      description: Only if you use a self-hosted GitLab.
+  - type: dropdown
+    id: private
+    attributes:
+      label: Is the repository private?
+      options:
+        - "No"
+        - "Yes"
+    validations:
+      required: true
+  - type: textarea
+    id: sync-status
+    attributes:
+      label: Sync status and error
+      description: Copy the repository's sync status and any error message from the project page.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: webhooks
+    attributes:
+      label: Do webhook deliveries arrive?
+      description: |
+        GitHub: the Gravas app's settings → Advanced → Recent deliveries.
+        GitLab: the project's Settings → Webhooks → Edit → Recent events.
+      options:
+        - Deliveries succeed
+        - Deliveries fail (please paste the response below)
+        - No deliveries are sent
+        - I don't know / can't check
+    validations:
+      required: true
+  - type: dropdown
+    id: sync-now
+    attributes:
+      label: Does "Sync now" on the project page fix it?
+      options:
+        - "Yes"
+        - "No"
+        - Didn't try
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Gravas version
+      description: The image tag or commit you run, e.g. `edge` or `454436d`.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        Output of `docker compose logs web jobs`, and the failing webhook response if any.
+        **Remove tokens, secrets and private issue content before posting.**
+      render: text

@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest an improvement, starting from the problem you want solved.
+type: Feature
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Describe your goal, not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What gets in the way today?
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who is affected?
+      multiple: true
+      options:
+        - Voters
+        - Project admins
+        - Instance admins (setup, operation)
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: Optional. How you imagine it could work.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or alternatives you considered
+      description: Optional.
