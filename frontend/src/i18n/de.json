@@ -36,7 +36,9 @@
       "not_started": "Noch nicht begonnen",
       "done": "Erledigt",
       "empty": "Noch nicht genug Issues"
-    }
+    },
+    "publicTitle": "Öffentliche Ranglisten",
+    "publicIntro": "Diese Ranglisten sind für alle sichtbar. Melde dich an, um abzustimmen."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

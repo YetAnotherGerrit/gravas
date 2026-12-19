@@ -15,9 +15,17 @@ RSpec.describe "Boards across projects" do
     board
   end
 
-  it "requires login" do
+  it "lists only boards with a public ranking without login" do
+    public_board = board_with(public_repo, name: "Open")
+    public_board.update!(visibility: "public")
+    board_with(create(:repository), name: "Voters only")
+    board_with(private_repo, name: "Secret").update!(visibility: "public")
+
     get "/api/v1/boards"
-    expect(response).to have_http_status(:unauthorized)
+    expect(response).to have_http_status(:ok)
+    expect(json["boards"].map { it["name"] }).to eq([ "Open" ])
+    expect(json["boards"].sole).to include("can_vote" => false, "can_view_ranking" => true)
+    expect(json["boards"].sole).not_to have_key("progress")
   end
 
   it "lists visible boards with progress, unfinished first" do

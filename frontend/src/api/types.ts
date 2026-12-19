@@ -211,10 +211,11 @@ export interface MatchupResponse {
 
 export type BoardStatus = 'in_progress' | 'not_started' | 'done' | 'empty'
 
+/** progress and status are missing in the logged-out (public) list. */
 export interface HomeBoard extends Board {
   project: { slug: string; name: string }
-  progress: VoteProgress
-  status: BoardStatus
+  progress?: VoteProgress
+  status?: BoardStatus
 }
 
 export type VoteChoice = 'left' | 'right' | 'tie'

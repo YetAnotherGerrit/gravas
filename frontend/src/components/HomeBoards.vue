@@ -8,6 +8,8 @@ import type { HomeBoard } from '@/api/types'
 
 // The logged-in home page: every board the user can see, grouped by project,
 // unfinished boards first (the server sorts them).
+// publicOnly: the logged-out home page, listing boards with a public ranking.
+defineProps<{ publicOnly?: boolean }>()
 const { t } = useI18n()
 const boards = ref<HomeBoard[] | null>(null)
 const failure = ref(false)
@@ -36,9 +38,11 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section aria-labelledby="boards-heading">
-    <h1 id="boards-heading">{{ t('home.boardsTitle') }}</h1>
-    <p class="lead">{{ t('home.boardsIntro') }}</p>
+  <section v-if="!publicOnly || boards?.length || failure" aria-labelledby="boards-heading">
+    <component :is="publicOnly ? 'h2' : 'h1'" id="boards-heading">{{
+      publicOnly ? t('home.publicTitle') : t('home.boardsTitle')
+    }}</component>
+    <p class="lead">{{ publicOnly ? t('home.publicIntro') : t('home.boardsIntro') }}</p>
     <p v-if="failure" role="alert" class="notice danger">{{ t('common.error') }}</p>
     <p v-else-if="!boards" role="status" class="muted">{{ t('home.loadingBoards') }}</p>
     <div v-else-if="!boards.length" class="card">
@@ -52,9 +56,10 @@ onMounted(async () => {
       class="project"
       :aria-labelledby="`project-${group.slug}`"
     >
-      <h2 :id="`project-${group.slug}`">
-        <RouterLink :to="`/projects/${group.slug}`">{{ group.name }}</RouterLink>
-      </h2>
+      <component :is="publicOnly ? 'h3' : 'h2'" :id="`project-${group.slug}`" class="project-name">
+        <template v-if="publicOnly">{{ group.name }}</template>
+        <RouterLink v-else :to="`/projects/${group.slug}`">{{ group.name }}</RouterLink>
+      </component>
       <ul class="boards">
         <li
           v-for="board in group.boards"
@@ -63,18 +68,23 @@ onMounted(async () => {
           :data-testid="`home-board-${board.id}`"
         >
           <div class="info">
-            <h3>
-              <RouterLink :to="boardPath(board)">{{ board.name }}</RouterLink>
-            </h3>
+            <component :is="publicOnly ? 'h4' : 'h3'" class="board-name">
+              <RouterLink :to="publicOnly ? `${boardPath(board)}/ranking` : boardPath(board)">{{
+                board.name
+              }}</RouterLink>
+            </component>
             <p class="prompt">{{ board.prompt }}</p>
             <p class="muted small">
-              {{ t('home.issues', { count: board.issues_count }) }} ·
-              <span :class="`status-${board.status}`">{{
-                t(`home.status.${board.status}`, { percent: board.progress.percent })
-              }}</span>
+              {{ t('home.issues', { count: board.issues_count }) }}
+              <template v-if="board.status && board.progress">
+                ·
+                <span :class="`status-${board.status}`">{{
+                  t(`home.status.${board.status}`, { percent: board.progress.percent })
+                }}</span>
+              </template>
             </p>
             <progress
-              v-if="board.status === 'in_progress'"
+              v-if="board.status === 'in_progress' && board.progress"
               :value="board.progress.covered"
               :max="Math.max(board.progress.target, 1)"
               :aria-label="t(`home.status.${board.status}`, { percent: board.progress.percent })"
@@ -89,7 +99,7 @@ onMounted(async () => {
             >{{ board.status === 'in_progress' ? t('home.continue') : t('home.vote') }}
             <span class="visually-hidden">{{ board.name }}</span></RouterLink
           >
-          <RouterLink v-else :to="boardPath(board)" class="btn"
+          <RouterLink v-else-if="!publicOnly" :to="boardPath(board)" class="btn"
             >{{ t('home.view') }} <span class="visually-hidden">{{ board.name }}</span></RouterLink
           >
           <RouterLink v-if="board.can_view_ranking" :to="`${boardPath(board)}/ranking`" class="btn"
@@ -110,7 +120,7 @@ onMounted(async () => {
 .project {
   margin-top: var(--space-8);
 }
-.project h2 {
+.project-name {
   font-size: var(--font-size-lg);
 }
 .boards {
@@ -132,7 +142,7 @@ onMounted(async () => {
   flex: 1 1 20rem;
   min-width: 0;
 }
-.info h3 {
+.board-name {
   margin: 0;
   font-size: var(--font-size-md);
 }

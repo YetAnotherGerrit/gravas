@@ -23,9 +23,13 @@ const session = useSessionStore()
       <RouterLink to="/login" class="btn btn-primary">{{ t('nav.login') }}</RouterLink>
     </p>
   </section>
+  <HomeBoards v-if="session.loaded && !session.isLoggedIn" public-only class="public" />
 </template>
 
 <style scoped>
+.public {
+  margin-top: var(--space-8);
+}
 .lead {
   font-size: var(--font-size-lg);
   color: var(--color-text-muted);

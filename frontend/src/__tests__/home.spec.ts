@@ -31,6 +31,49 @@ function board(id: number, name: string, status: string, project = { slug: 'core
   }
 }
 
+describe('home page when logged out', () => {
+  it('lists boards with a public ranking, linking to the ranking only', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ forges: [github] })],
+      'GET /boards': [
+        200,
+        {
+          boards: [
+            {
+              ...board(7, 'Roadmap', 'done'),
+              status: undefined,
+              progress: undefined,
+              can_vote: false,
+              can_view_ranking: true,
+            },
+          ],
+        },
+      ],
+    })
+    const wrapper = await mountApp('/')
+    expect(wrapper.find('h1').text()).toBe('Welcome to Gravas')
+    expect(wrapper.text()).toContain('Public rankings')
+    const card = wrapper.get('[data-testid=home-board-7]')
+    expect(card.findAll('a').map((a) => a.attributes('href'))).toEqual([
+      '/projects/core/boards/7/ranking',
+      '/projects/core/boards/7/ranking',
+    ])
+    expect(card.text()).not.toContain('Done')
+  })
+
+  it('shows no board section when nothing is public', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ forges: [github] })],
+      'GET /boards': [200, { boards: [] }],
+    })
+    const wrapper = await mountApp('/')
+    expect(wrapper.text()).not.toContain('Public rankings')
+    expect(wrapper.text()).not.toContain('There are no boards yet.')
+  })
+})
+
 describe('home page when logged in', () => {
   it('lists boards by project with progress and the right action', async () => {
     mockApi({

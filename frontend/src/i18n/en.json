@@ -36,7 +36,9 @@
       "not_started": "Not started",
       "done": "Done",
       "empty": "Not enough issues yet"
-    }
+    },
+    "publicTitle": "Public rankings",
+    "publicIntro": "These rankings are open to everyone. Log in to vote."
   },
   "notFound": {
     "title": "Page not found",

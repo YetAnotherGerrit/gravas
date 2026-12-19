@@ -64,6 +64,12 @@ class Board < ApplicationRecord
     where(project_id: admin_projects).or(where.not(Arel.sql(hidden)))
   end
 
+  # Boards whose ranking anyone may see without login (see #ranking_public?).
+  def self.ranking_public
+    private_boards = BoardIssue.joins(issue: :repository).where(repositories: { private: true }).select(:board_id)
+    where(visibility: "public").where.not(id: private_boards)
+  end
+
   def board_filter
     BoardFilter.new(filter, project:)
   end
