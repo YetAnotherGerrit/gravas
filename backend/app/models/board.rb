@@ -8,6 +8,7 @@ class Board < ApplicationRecord
   has_many :board_issues, dependent: :delete_all
   has_many :issues, through: :board_issues
   has_many :exclusions, class_name: "BoardExclusion", dependent: :delete_all
+  has_many :skips, dependent: :delete_all
 
   normalizes :criterion_key, with: ->(k) { k.to_s.strip.downcase }
 
@@ -17,6 +18,7 @@ class Board < ApplicationRecord
   validates :algorithm, inclusion: { in: ALGORITHMS }
   validates :visibility, inclusion: { in: VISIBILITIES }
   validates :coverage_k, numericality: { only_integer: true, in: 1..20 }
+  validates :revote_after_days, numericality: { only_integer: true, in: 1..3650 }, allow_nil: true
   validate :filter_is_valid
 
   before_validation :normalize_filter
@@ -25,6 +27,31 @@ class Board < ApplicationRecord
   def board_filter
     BoardFilter.new(filter, project:)
   end
+
+  # Votes are shared by all boards of the project with the same criterion.
+  def votes
+    Vote.where(project_id:, criterion_key:)
+  end
+
+  # How long a decided (or skipped) pair stays out of a voter's queue; nil
+  # means for good. revote_after_days wins, else the decay half-life.
+  def revote_window
+    days = revote_after_days.presence || decay_half_life_days.presence
+    days&.days
+  end
+
+  def private_issues?
+    Repository.where(private: true, id: issues.select(:repository_id)).exists?
+  end
+
+  # Until the visibility rules arrive, boards that contain issues from private
+  # repositories are only shown to project admins.
+  def visible_to?(user)
+    return false unless user
+    project.admin?(user) || !private_issues?
+  end
+
+  def votable_by?(user) = visible_to?(user)
 
   private
 

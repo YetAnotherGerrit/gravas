@@ -16,7 +16,13 @@ const router = useRouter()
 
 const editing = computed(() => props.boardId !== undefined)
 const base = computed(() => `/projects/${props.slug}/boards`)
-const form = reactive({ name: '', prompt: t('board.promptDefault'), criterion_key: '' })
+const form = reactive({
+  name: '',
+  prompt: t('board.promptDefault'),
+  criterion_key: '',
+  coverage_k: '3',
+  revote_after_days: '',
+})
 const filter = ref<BoardFilter>(emptyFilter())
 const facets = ref<Facets | null>(null)
 const preview = ref<{ count: number; sample: Issue[] } | null>(null)
@@ -35,6 +41,8 @@ async function load() {
         name: board.name,
         prompt: board.prompt,
         criterion_key: board.criterion_key,
+        coverage_k: String(board.coverage_k),
+        revote_after_days: board.revote_after_days ? String(board.revote_after_days) : '',
       })
       filter.value = board.filter
       await loadExcluded()
@@ -132,6 +140,25 @@ onMounted(async () => {
         :label="t('board.criterion')"
         :help="t('board.criterionHelp')"
         :errors="errors.criterion_key"
+      />
+    </section>
+
+    <section class="card" aria-labelledby="voting-heading">
+      <h2 id="voting-heading">{{ t('board.voting') }}</h2>
+      <FormField
+        v-model="form.coverage_k"
+        type="number"
+        :label="t('board.coverage')"
+        :help="t('board.coverageHelp')"
+        :errors="errors.coverage_k"
+        required
+      />
+      <FormField
+        v-model="form.revote_after_days"
+        type="number"
+        :label="t('board.revoteAfter')"
+        :help="t('board.revoteAfterHelp')"
+        :errors="errors.revote_after_days"
       />
     </section>
 

@@ -44,6 +44,10 @@ Rails.application.routes.draw do
             post :preview, on: :collection
             get :issues, on: :member
             resources :exclusions, only: %i[create destroy], param: :issue_id
+            resource :matchup, only: :show do
+              post :vote
+              post :skip
+            end
           end
         end
       end

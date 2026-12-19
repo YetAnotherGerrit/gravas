@@ -11,9 +11,9 @@ Each ranking is a deterministic replay of an immutable vote log, so you can
 change the algorithm, vote weights or decay afterwards and every ranking
 follows.
 
-> **Status:** early development. Milestones 1–3 are done: skeleton; login,
+> **Status:** early development. Milestones 1–4 are done: skeleton; login,
 > forges, setup wizard and instance admin; projects, repository sync and boards
-> with filters. Voting and ranking come next.
+> with filters; voting. Rankings come next.
 
 ## Repository layout
 
@@ -149,6 +149,19 @@ Confidential GitLab issues and pull requests are never imported.
 A **board** selects issues with a filter (labels with AND/OR and exclusions,
 issue type, milestone, assignee, state, repositories) and shows a live preview
 while you edit it. Issues can also be excluded from a board by hand.
+
+### Voting
+
+Voters compare two issues of a board at a time: pick one, call it a tie, or
+skip the pair. The keyboard works too (`1`/`←`, `2`/`→`, `T`, `S`). Gravas
+prefers the issues a voter has compared least and never shows a decided pair
+again, until the board's "ask again after" period (if set) has passed; a new
+vote on the same pair then replaces the old one. A voter is done once every
+issue has been compared "comparisons per issue" times (default 3).
+
+Boards of a project that share a criterion key share their votes. Until the
+visibility settings arrive, boards that contain issues from private
+repositories are shown to project admins only.
 
 ### Configuration
 

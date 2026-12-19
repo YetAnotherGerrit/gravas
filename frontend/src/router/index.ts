@@ -57,6 +57,13 @@ export function createAppRouter() {
         meta: { requiresAuth: true },
       },
       {
+        path: '/projects/:slug/boards/:boardId/vote',
+        name: 'board-vote',
+        component: () => import('@/views/projects/VoteView.vue'),
+        props: true,
+        meta: { requiresAuth: true },
+      },
+      {
         path: '/projects/:slug/boards/:boardId/settings',
         name: 'board-settings',
         component: () => import('@/views/projects/BoardSettingsView.vue'),

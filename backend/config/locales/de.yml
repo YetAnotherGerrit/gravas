@@ -12,6 +12,10 @@ de:
       setup_complete: "Die Einrichtung ist bereits abgeschlossen."
       invalid_setup_code: "Dieser Einrichtungscode ist ungültig."
       forge_in_use: "Mit dieser Forge sind noch Konten verknüpft."
+      invalid_choice: "Wähle links, rechts oder unentschieden."
+      invalid_matchup: "Dieser Vergleich ist abgelaufen. Hier ist ein neuer."
+      matchup_used: "Diesen Vergleich hast du schon beantwortet."
+      issue_left_board: "Eines dieser Issues ist nicht mehr auf dem Board."
       not_found: "Nicht gefunden."
       spa_missing: "Die Weboberfläche wurde nicht gebaut. Führe `npm run build` in frontend/ aus oder nutze den Vite-Dev-Server."
   activerecord:

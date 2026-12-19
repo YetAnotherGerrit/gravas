@@ -76,9 +76,14 @@ onMounted(load)
   <template v-if="board">
     <div class="head">
       <h1>{{ board.name }}</h1>
-      <RouterLink v-if="project?.can_admin" :to="`${$route.path}/settings`" class="btn">{{
-        t('board.settings')
-      }}</RouterLink>
+      <div class="btn-row">
+        <RouterLink v-if="board.can_vote" :to="`${$route.path}/vote`" class="btn btn-primary">{{
+          t('vote.start')
+        }}</RouterLink>
+        <RouterLink v-if="project?.can_admin" :to="`${$route.path}/settings`" class="btn">{{
+          t('board.settings')
+        }}</RouterLink>
+      </div>
     </div>
     <p class="lead">{{ board.prompt }}</p>
 

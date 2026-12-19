@@ -134,7 +134,33 @@ export interface Board {
   materialized_at: string | null
   exclusions_count: number
   updated_at: string
+  revote_after_days: number | null
+  can_vote: boolean
 }
+
+export interface VoteProgress {
+  issues: number
+  k: number
+  covered: number
+  target: number
+  complete_issues: number
+  votes: number
+  percent: number
+}
+
+export interface Matchup {
+  token: string
+  left: Issue
+  right: Issue
+}
+
+export interface MatchupResponse {
+  matchup: Matchup | null
+  progress: VoteProgress
+  next_eligible_at: string | null
+}
+
+export type VoteChoice = 'left' | 'right' | 'tie'
 
 export interface IssueLabel {
   name: string

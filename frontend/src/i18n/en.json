@@ -285,12 +285,36 @@
       "filterValues": "Filter values",
       "selected": "{count} selected",
       "noValues": "No values in the synced issues yet."
-    }
+    },
+    "voting": "Voting",
+    "coverage": "Comparisons per issue",
+    "coverageHelp": "Each voter compares every issue this many times before they are done (1–20).",
+    "revoteAfter": "Ask again after (days)",
+    "revoteAfterHelp": "After this many days, voters are asked about pairs they already decided again. Leave empty to never ask again."
   },
   "issue": {
     "openOnForge": "Open on {forge}",
     "by": "by {author}",
     "milestone": "Milestone {name}",
     "assignees": "Assigned to {names}"
+  },
+  "vote": {
+    "start": "Vote",
+    "back": "Back to the board",
+    "chooseLeft": "This one",
+    "chooseRight": "This one",
+    "tie": "Equally important",
+    "skip": "Skip",
+    "help": "Keyboard: 1 or ← picks the first issue, 2 or → the second, T means equal, S skips.",
+    "progress": "{percent}% done · {votes} comparisons",
+    "next": "Next: {left} or {right}",
+    "doneTitle": "You're done for now",
+    "doneText": "Thank you! You compared {votes} pairs, enough for every issue on this board.",
+    "tooFew": "This board needs at least two issues before you can compare them.",
+    "nextEligible": "New comparisons become available on {date}.",
+    "backToBoard": "Back to the board",
+    "noDescription": "No description.",
+    "showMore": "Show more",
+    "showLess": "Show less"
   }
 }

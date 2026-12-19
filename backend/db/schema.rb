@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230005) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230006) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -194,6 +194,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230005) do
     t.index ["forge_instance_id"], name: "index_repositories_on_forge_instance_id"
   end
 
+  create_table "skips", force: :cascade do |t|
+    t.bigint "board_id", null: false
+    t.bigint "voter_id", null: false
+    t.bigint "issue_low_id", null: false
+    t.bigint "issue_high_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["board_id", "voter_id", "issue_low_id", "issue_high_id"], name: "index_skips_unique_pair", unique: true
+  end
+
   create_table "solid_cable_messages", force: :cascade do |t|
     t.binary "channel", null: false
     t.binary "payload", null: false
@@ -375,6 +384,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230005) do
     t.index ["instance_admin"], name: "index_users_on_instance_admin", where: "instance_admin"
   end
 
+  create_table "votes", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "criterion_key", null: false
+    t.bigint "issue_low_id", null: false
+    t.bigint "issue_high_id", null: false
+    t.string "outcome", null: false
+    t.bigint "voter_id", null: false
+    t.bigint "origin_board_id"
+    t.string "matchup_nonce", null: false
+    t.datetime "created_at", null: false
+    t.datetime "superseded_at"
+    t.datetime "voided_at"
+    t.string "void_reason"
+    t.index ["issue_high_id"], name: "index_votes_on_issue_high_id"
+    t.index ["issue_low_id"], name: "index_votes_on_issue_low_id"
+    t.index ["matchup_nonce"], name: "index_votes_on_matchup_nonce", unique: true
+    t.index ["project_id", "criterion_key", "created_at"], name: "index_votes_active_by_criterion", where: "((superseded_at IS NULL) AND (voided_at IS NULL))"
+    t.index ["project_id", "criterion_key", "voter_id", "issue_low_id", "issue_high_id"], name: "index_votes_active_pair", unique: true, where: "((superseded_at IS NULL) AND (voided_at IS NULL))"
+    t.index ["voter_id", "created_at"], name: "index_votes_on_voter_id_and_created_at"
+    t.check_constraint "issue_low_id < issue_high_id", name: "votes_pair_ordered"
+    t.check_constraint "outcome::text = ANY (ARRAY['low'::character varying, 'high'::character varying, 'tie'::character varying]::text[])", name: "votes_outcome_valid"
+  end
+
   add_foreign_key "audit_events", "users", column: "actor_id"
   add_foreign_key "board_exclusions", "boards", on_delete: :cascade
   add_foreign_key "board_exclusions", "issues", on_delete: :cascade
@@ -393,6 +425,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230005) do
   add_foreign_key "projects", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "repositories", "forge_instances"
   add_foreign_key "repositories", "identities", column: "connected_by_id", on_delete: :nullify
+  add_foreign_key "skips", "boards", on_delete: :cascade
+  add_foreign_key "skips", "users", column: "voter_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
@@ -401,4 +435,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230005) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "votes", "boards", column: "origin_board_id", on_delete: :nullify
+  add_foreign_key "votes", "issues", column: "issue_high_id", on_delete: :cascade
+  add_foreign_key "votes", "issues", column: "issue_low_id", on_delete: :cascade
+  add_foreign_key "votes", "projects", on_delete: :cascade
+  add_foreign_key "votes", "users", column: "voter_id"
 end

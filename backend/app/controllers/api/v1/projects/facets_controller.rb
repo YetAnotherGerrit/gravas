@@ -7,6 +7,7 @@ module Api
         include ProjectScoped
         before_action :require_login!
         before_action :set_project
+        before_action :require_project_admin!
 
         def show
           issues = @project.issues.where.not(state: "deleted")

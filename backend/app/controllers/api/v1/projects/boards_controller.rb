@@ -12,7 +12,9 @@ module Api
         before_action :set_board, only: %i[show update destroy issues]
 
         def index
-          render json: { boards: @project.boards.order(:name).map { board_json(it) } }
+          boards = @project.boards.order(:name).to_a
+          boards.select! { it.visible_to?(current_user) } unless @project.admin?(current_user)
+          render json: { boards: boards.map { board_json(it) } }
         end
 
         def show
@@ -77,10 +79,11 @@ module Api
 
         def set_board
           @board = @project.boards.find(params[:id])
+          render_not_found unless @board.visible_to?(current_user)
         end
 
         def board_params
-          permitted = params.require(:board).permit(:name, :prompt, :criterion_key, :coverage_k, :visibility)
+          permitted = params.require(:board).permit(:name, :prompt, :criterion_key, :coverage_k, :visibility, :revote_after_days)
           permitted[:filter] = BoardFilter.normalize(params[:board][:filter]) if params[:board].key?(:filter)
           permitted
         end

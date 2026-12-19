@@ -285,12 +285,36 @@
       "filterValues": "Werte filtern",
       "selected": "{count} ausgewählt",
       "noValues": "In den synchronisierten Issues gibt es noch keine Werte."
-    }
+    },
+    "voting": "Abstimmung",
+    "coverage": "Vergleiche pro Issue",
+    "coverageHelp": "Jede Person vergleicht jedes Issue so oft, bevor sie fertig ist (1–20).",
+    "revoteAfter": "Erneut fragen nach (Tagen)",
+    "revoteAfterHelp": "Nach so vielen Tagen werden bereits entschiedene Paare erneut vorgelegt. Leer lassen, um nie erneut zu fragen."
   },
   "issue": {
     "openOnForge": "Auf {forge} öffnen",
     "by": "von {author}",
     "milestone": "Meilenstein {name}",
     "assignees": "Zugewiesen an {names}"
+  },
+  "vote": {
+    "start": "Abstimmen",
+    "back": "Zurück zum Board",
+    "chooseLeft": "Dieses",
+    "chooseRight": "Dieses",
+    "tie": "Gleich wichtig",
+    "skip": "Überspringen",
+    "help": "Tastatur: 1 oder ← wählt das erste Issue, 2 oder → das zweite, T heißt gleich wichtig, S überspringt.",
+    "progress": "{percent} % erledigt · {votes} Vergleiche",
+    "next": "Nächster Vergleich: {left} oder {right}",
+    "doneTitle": "Fertig für jetzt",
+    "doneText": "Danke! Du hast {votes} Paare verglichen, genug für jedes Issue auf diesem Board.",
+    "tooFew": "Dieses Board braucht mindestens zwei Issues, bevor du sie vergleichen kannst.",
+    "nextEligible": "Neue Vergleiche gibt es ab dem {date}.",
+    "backToBoard": "Zurück zum Board",
+    "noDescription": "Keine Beschreibung.",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen"
   }
 }

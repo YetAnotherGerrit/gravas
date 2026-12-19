@@ -12,6 +12,10 @@ en:
       setup_complete: "Setup is already complete."
       invalid_setup_code: "This setup code is not valid."
       forge_in_use: "This forge still has linked accounts."
+      invalid_choice: "Choose left, right or tie."
+      invalid_matchup: "This matchup has expired. Here is a new one."
+      matchup_used: "You already answered this matchup."
+      issue_left_board: "One of these issues is no longer on the board."
       not_found: "Not found."
       spa_missing: "The web interface has not been built. Run `npm run build` in frontend/ or use the Vite dev server."
   activerecord:
