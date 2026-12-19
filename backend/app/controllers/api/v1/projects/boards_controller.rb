@@ -12,8 +12,7 @@ module Api
         before_action :set_board, only: %i[show update destroy issues]
 
         def index
-          boards = @project.boards.order(:name).to_a
-          boards.select! { it.visible_to?(current_user) } unless @project.admin?(current_user)
+          boards = @project.boards.visible_to(current_user).order(:name)
           render json: { boards: boards.map { board_json(it) } }
         end
 

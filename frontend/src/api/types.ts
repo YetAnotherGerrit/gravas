@@ -160,6 +160,14 @@ export interface MatchupResponse {
   next_eligible_at: string | null
 }
 
+export type BoardStatus = 'in_progress' | 'not_started' | 'done' | 'empty'
+
+export interface HomeBoard extends Board {
+  project: { slug: string; name: string }
+  progress: VoteProgress
+  status: BoardStatus
+}
+
 export type VoteChoice = 'left' | 'right' | 'tie'
 
 export interface IssueLabel {

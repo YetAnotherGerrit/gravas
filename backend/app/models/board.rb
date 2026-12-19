@@ -28,6 +28,16 @@ class Board < ApplicationRecord
     BoardFilter.new(filter, project:)
   end
 
+  # Boards the user may see (see #visible_to?), as one query.
+  def self.visible_to(user)
+    return none unless user
+    return all if user.instance_admin?
+
+    admin_projects = ProjectMembership.admins.where(user_id: user.id).select(:project_id)
+    private_boards = BoardIssue.joins(issue: :repository).where(repositories: { private: true }).select(:board_id)
+    where(project_id: admin_projects).or(where.not(id: private_boards))
+  end
+
   # Votes are shared by all boards of the project with the same criterion.
   def votes
     Vote.where(project_id:, criterion_key:)

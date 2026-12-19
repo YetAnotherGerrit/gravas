@@ -22,13 +22,27 @@
   "home": {
     "title": "Willkommen bei Gravas",
     "intro": "Gravas hilft Maintainern, Issues zu priorisieren, indem es den Menschen, auf die es ankommt, eine einfache Frage stellt: Welches der beiden sollten wir zuerst angehen?",
-    "status": "Status der Instanz",
+    "status": {
+      "in_progress": "{percent} % erledigt",
+      "not_started": "Noch nicht begonnen",
+      "done": "Erledigt",
+      "empty": "Noch nicht genug Issues"
+    },
     "version": "Version",
     "database": "Datenbank",
     "ok": "OK",
     "unavailable": "Nicht erreichbar",
     "loading": "Wird geprüft …",
-    "error": "Der Server ist nicht erreichbar."
+    "error": "Der Server ist nicht erreichbar.",
+    "boardsTitle": "Deine Boards",
+    "boardsIntro": "Vergleiche Issues auf diesen Boards und hilf zu entscheiden, was zuerst kommt.",
+    "noBoards": "Es gibt noch keine Boards.",
+    "createProject": "Projekt anlegen",
+    "loadingBoards": "Boards werden geladen…",
+    "issues": "{count} Issues",
+    "vote": "Abstimmen",
+    "continue": "Weiter abstimmen",
+    "view": "Board ansehen"
   },
   "notFound": {
     "title": "Seite nicht gefunden",

@@ -30,6 +30,9 @@ Rails.application.routes.draw do
       get "forge_instances/:forge_instance_id/repositories", to: "available_repositories#index",
         as: :available_repositories
 
+      # Boards the current user can see, across projects, with their voting progress.
+      resources :boards, only: :index
+
       resources :projects, param: :slug, only: %i[index show create update destroy] do
         scope module: "projects" do
           resources :repositories, only: %i[index create destroy] do

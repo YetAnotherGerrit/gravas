@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import { RouterLink } from 'vue-router'
 
+import HomeBoards from '@/components/HomeBoards.vue'
 import { useMetaStore } from '@/stores/meta'
 import { useSessionStore } from '@/stores/session'
 
@@ -12,7 +13,8 @@ const session = useSessionStore()
 </script>
 
 <template>
-  <section>
+  <HomeBoards v-if="session.isLoggedIn" />
+  <section v-else>
     <h1>{{ t('home.title') }}</h1>
     <p class="lead">{{ t('app.tagline') }}</p>
     <p>{{ t('home.intro') }}</p>
@@ -24,7 +26,12 @@ const session = useSessionStore()
     </p>
   </section>
 
-  <section class="card" aria-labelledby="status-heading">
+  <!-- Instance status: for visitors (is it up?) and instance admins. -->
+  <section
+    v-if="!session.isLoggedIn || session.isAdmin"
+    class="card"
+    aria-labelledby="status-heading"
+  >
     <h2 id="status-heading">{{ t('home.status') }}</h2>
     <p v-if="metaStore.loading" role="status">{{ t('home.loading') }}</p>
     <p v-else-if="metaStore.failed" role="alert" class="danger">{{ t('home.error') }}</p>
