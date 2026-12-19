@@ -11,8 +11,7 @@
     "account": "Account",
     "admin": "Admin",
     "logout": "Log out",
-    "userMenu": "Signed in as {name}",
-    "projects": "Projects"
+    "userMenu": "Signed in as {name}"
   },
   "language": {
     "label": "Language",
@@ -24,7 +23,7 @@
     "intro": "Gravas helps maintainers prioritize issues by asking the people who matter a simple question: which of these two should we tackle first?",
     "boardsTitle": "Your boards",
     "boardsIntro": "Compare issues on these boards to help decide what comes first.",
-    "noBoards": "There are no boards yet.",
+    "noBoards": "You are not taking part in any project yet. Projects share their own address, for example in their README; open it to vote.",
     "createProject": "Create a project",
     "loadingBoards": "Loading boards…",
     "issues": "{count} issues",
@@ -36,9 +35,7 @@
       "not_started": "Not started",
       "done": "Done",
       "empty": "Not enough issues yet"
-    },
-    "publicTitle": "Public rankings",
-    "publicIntro": "These rankings are open to everyone. Log in to vote."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -186,11 +183,12 @@
     "unavailable": "Unavailable",
     "statusLoading": "Checking…",
     "statusError": "The server could not be reached.",
-    "refresh": "Check again"
+    "refresh": "Check again",
+    "projects": "Projects"
   },
   "projects": {
     "title": "Projects",
-    "intro": "A project groups repositories from one or more forges. Boards rank the project's issues.",
+    "intro": "A project groups repositories from one or more forges. Boards rank the project's issues. Each project has its own page; share its address, e.g. in the repository's README. Only instance admins see this list.",
     "none": "No projects yet.",
     "create": "New project",
     "name": "Name",
@@ -265,7 +263,9 @@
     "invitesIntro": "Add people by their forge handle, e.g. github.com:octocat. They need not have logged in yet.",
     "noInvites": "Nobody invited yet.",
     "invite": "Invite",
-    "uninvite": "Remove"
+    "uninvite": "Remove",
+    "loginToVote": "Log in to compare issues and help decide what comes first.",
+    "noPublicBoards": "This project has no public rankings. Log in to see its boards."
   },
   "picker": {
     "forge": "Forge",

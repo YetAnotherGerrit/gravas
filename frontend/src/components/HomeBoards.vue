@@ -5,12 +5,13 @@ import { useI18n } from 'vue-i18n'
 
 import { api } from '@/api/client'
 import type { HomeBoard } from '@/api/types'
+import { useSessionStore } from '@/stores/session'
 
-// The logged-in home page: every board the user can see, grouped by project,
-// unfinished boards first (the server sorts them).
-// publicOnly: the logged-out home page, listing boards with a public ranking.
-defineProps<{ publicOnly?: boolean }>()
+// The logged-in home page: the boards of the projects the user takes part in
+// (as admin or voter), grouped by project, unfinished boards first (the
+// server sorts them). Other projects are reached through their own address.
 const { t } = useI18n()
+const session = useSessionStore()
 const boards = ref<HomeBoard[] | null>(null)
 const failure = ref(false)
 
@@ -38,16 +39,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <section v-if="!publicOnly || boards?.length || failure" aria-labelledby="boards-heading">
-    <component :is="publicOnly ? 'h2' : 'h1'" id="boards-heading">{{
-      publicOnly ? t('home.publicTitle') : t('home.boardsTitle')
-    }}</component>
-    <p class="lead">{{ publicOnly ? t('home.publicIntro') : t('home.boardsIntro') }}</p>
+  <section aria-labelledby="boards-heading">
+    <h1 id="boards-heading">{{ t('home.boardsTitle') }}</h1>
+    <p class="lead">{{ t('home.boardsIntro') }}</p>
     <p v-if="failure" role="alert" class="notice danger">{{ t('common.error') }}</p>
     <p v-else-if="!boards" role="status" class="muted">{{ t('home.loadingBoards') }}</p>
     <div v-else-if="!boards.length" class="card">
       <p>{{ t('home.noBoards') }}</p>
-      <RouterLink to="/projects" class="btn">{{ t('home.createProject') }}</RouterLink>
+      <RouterLink v-if="session.isAdmin" to="/admin/projects" class="btn">{{
+        t('home.createProject')
+      }}</RouterLink>
     </div>
 
     <section
@@ -56,10 +57,9 @@ onMounted(async () => {
       class="project"
       :aria-labelledby="`project-${group.slug}`"
     >
-      <component :is="publicOnly ? 'h3' : 'h2'" :id="`project-${group.slug}`" class="project-name">
-        <template v-if="publicOnly">{{ group.name }}</template>
-        <RouterLink v-else :to="`/projects/${group.slug}`">{{ group.name }}</RouterLink>
-      </component>
+      <h2 :id="`project-${group.slug}`" class="project-name">
+        <RouterLink :to="`/projects/${group.slug}`">{{ group.name }}</RouterLink>
+      </h2>
       <ul class="boards">
         <li
           v-for="board in group.boards"
@@ -68,11 +68,9 @@ onMounted(async () => {
           :data-testid="`home-board-${board.id}`"
         >
           <div class="info">
-            <component :is="publicOnly ? 'h4' : 'h3'" class="board-name">
-              <RouterLink :to="publicOnly ? `${boardPath(board)}/ranking` : boardPath(board)">{{
-                board.name
-              }}</RouterLink>
-            </component>
+            <h3 class="board-name">
+              <RouterLink :to="boardPath(board)">{{ board.name }}</RouterLink>
+            </h3>
             <p class="muted small">
               {{ t('home.issues', { count: board.issues_count }) }}
               <template v-if="board.status && board.progress">
@@ -98,7 +96,7 @@ onMounted(async () => {
             >{{ board.status === 'in_progress' ? t('home.continue') : t('home.vote') }}
             <span class="visually-hidden">{{ board.name }}</span></RouterLink
           >
-          <RouterLink v-else-if="!publicOnly" :to="boardPath(board)" class="btn"
+          <RouterLink v-else :to="boardPath(board)" class="btn"
             >{{ t('home.view') }} <span class="visually-hidden">{{ board.name }}</span></RouterLink
           >
           <RouterLink v-if="board.can_view_ranking" :to="`${boardPath(board)}/ranking`" class="btn"

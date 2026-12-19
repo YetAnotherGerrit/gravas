@@ -36,8 +36,17 @@ module ApiJson
              can_admin: project.admin?(current_user), revote_after_days: project.revote_after_days,
              voter_policy: project.policy.then { { mode: it.mode, min_account_age_days: it.min_account_age_days } },
              created_at: project.created_at }
-    json[:boards] = project.boards.order(:name).map { board_json(it) } if detail
+    json[:boards] = landing_boards(project).order(:name).map { board_json(it) } if detail
     json
+  end
+
+  # Boards listed on a project's page: those the user can see, or without
+  # login those with a public ranking.
+  def landing_boards(project)
+    return project.boards.ranking_public unless current_user
+    return project.boards if project.admin?(current_user)
+
+    project.boards.visible_to(current_user)
   end
 
   def repository_json(repository, project: nil)

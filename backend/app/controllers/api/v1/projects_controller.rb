@@ -3,21 +3,28 @@ module Api
     class ProjectsController < BaseController
       include ApiJson
       include ProjectScoped
-      before_action :require_login!
+      before_action :require_login!, except: :show
+      before_action :require_instance_admin!, only: :create
       before_action :set_project, only: %i[show update destroy]
       before_action :require_project_admin!, only: %i[update destroy]
 
+      # All projects for instance admins; everyone else gets the projects they
+      # take part in.
       def index
-        projects = Project.includes(:project_repositories, :boards).order(:name)
+        projects = current_user.instance_admin? ? Project.all : Project.involving(current_user)
+        projects = projects.includes(:project_repositories, :boards).order(:name)
         render json: { projects: projects.map { project_json(it) } }
       end
 
+      # The project's landing page, also without login: there it lists the
+      # boards with a public ranking.
       def show
         render json: { project: project_json(@project, detail: true) }
       end
 
-      # Any logged-in user can create a project and becomes its admin; adding
-      # repositories then requires admin rights on them at the forge.
+      # Instance admins create projects and become their first admin; they can
+      # then add the real admins. Adding repositories requires admin rights on
+      # them at the forge.
       def create
         project = Project.new(project_params.merge(created_by: current_user))
         Project.transaction do

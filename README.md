@@ -126,15 +126,23 @@ The wizard then:
    `GRAVAS_INSTANCE_ADMINS` (e.g. `github.com:octocat,gitlab.com:alice`); then
    only those become admins.
 
-Instance admins manage users, forges and the audit log under **Admin**. Users
+Instance admins manage projects, users, forges and the audit log under **Admin**. Users
 can link several forge accounts under **Account**; each forge account belongs to
 exactly one Gravas user, so nobody can vote twice.
 
 ### Projects, repositories and boards
 
-Any logged-in user can create a **project** and becomes its admin. Project
-admins add repositories they administer on the forge (GitHub: admin; GitLab:
-Maintainer or Owner):
+Instance admins create **projects** under **Admin → Projects**; the creator
+becomes the project's first admin and can add others. Projects are kept
+separate: each has its own page at `/projects/<address>`, meant to be linked
+from the repository's README or community, and only instance admins see a list
+of all projects. Without login the project page shows the project's
+description, its boards with a public ranking and a login button. After
+login, the home page lists the boards of the projects a person takes part in
+(as admin or voter).
+
+Project admins add repositories they administer on the forge (GitHub: admin;
+GitLab: Maintainer or Owner):
 
 - **GitHub:** the Gravas GitHub App must be installed on the repository. The
   repository picker links to the installation page.

@@ -42,15 +42,15 @@ onMounted(load)
 </script>
 
 <template>
-  <h1>{{ t('projects.title') }}</h1>
+  <h2>{{ t('projects.title') }}</h2>
   <p class="muted">{{ t('projects.intro') }}</p>
   <p v-if="failure" role="alert" class="notice danger">{{ t('common.error') }}</p>
 
   <ul v-if="projects?.length" class="project-list">
     <li v-for="project in projects" :key="project.slug" class="card">
-      <h2>
+      <h3>
         <RouterLink :to="`/projects/${project.slug}`">{{ project.name }}</RouterLink>
-      </h2>
+      </h3>
       <p v-if="project.description">{{ project.description }}</p>
       <p class="muted">
         {{
@@ -66,7 +66,7 @@ onMounted(load)
       {{ t('projects.create') }}
     </button>
     <form v-else novalidate @submit.prevent="create">
-      <h2>{{ t('projects.create') }}</h2>
+      <h3>{{ t('projects.create') }}</h3>
       <FormField v-model="form.name" :label="t('projects.name')" :errors="errors.name" required />
       <FormField
         v-model="form.slug"
@@ -98,7 +98,7 @@ onMounted(load)
   padding: 0;
   margin: 0;
 }
-.project-list h2 {
+.project-list h3 {
   margin-bottom: var(--space-2);
 }
 </style>

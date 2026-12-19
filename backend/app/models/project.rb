@@ -24,6 +24,17 @@ class Project < ApplicationRecord
 
   def to_param = slug
 
+  # The projects a user takes part in: as an admin or by voting or skipping.
+  # Projects are reached through their own address; only instance admins
+  # list them all.
+  def self.involving(user)
+    return none unless user
+
+    where(id: ProjectMembership.where(user_id: user.id).select(:project_id))
+      .or(where(id: Vote.where(voter_id: user.id).select(:project_id)))
+      .or(where(id: Skip.where(voter_id: user.id).select(:project_id)))
+  end
+
   def policy = VoterPolicy.new(self)
 
   # How long a decided or skipped pair stays out of a voter's queue; nil

@@ -11,8 +11,7 @@
     "account": "Konto",
     "admin": "Admin",
     "logout": "Abmelden",
-    "userMenu": "Angemeldet als {name}",
-    "projects": "Projekte"
+    "userMenu": "Angemeldet als {name}"
   },
   "language": {
     "label": "Sprache",
@@ -24,7 +23,7 @@
     "intro": "Gravas hilft Maintainern, Issues zu priorisieren, indem es den Menschen, auf die es ankommt, eine einfache Frage stellt: Welches der beiden sollten wir zuerst angehen?",
     "boardsTitle": "Deine Boards",
     "boardsIntro": "Vergleiche Issues auf diesen Boards und hilf zu entscheiden, was zuerst kommt.",
-    "noBoards": "Es gibt noch keine Boards.",
+    "noBoards": "Du nimmst noch an keinem Projekt teil. Projekte teilen ihre eigene Adresse, zum Beispiel in ihrer README; öffne sie, um abzustimmen.",
     "createProject": "Projekt anlegen",
     "loadingBoards": "Boards werden geladen…",
     "issues": "{count} Issues",
@@ -36,9 +35,7 @@
       "not_started": "Noch nicht begonnen",
       "done": "Erledigt",
       "empty": "Noch nicht genug Issues"
-    },
-    "publicTitle": "Öffentliche Ranglisten",
-    "publicIntro": "Diese Ranglisten sind für alle sichtbar. Melde dich an, um abzustimmen."
+    }
   },
   "notFound": {
     "title": "Seite nicht gefunden",
@@ -186,11 +183,12 @@
     "unavailable": "Nicht erreichbar",
     "statusLoading": "Wird geprüft…",
     "statusError": "Der Server ist nicht erreichbar.",
-    "refresh": "Erneut prüfen"
+    "refresh": "Erneut prüfen",
+    "projects": "Projekte"
   },
   "projects": {
     "title": "Projekte",
-    "intro": "Ein Projekt bündelt Repositories von einer oder mehreren Forges. Boards priorisieren die Issues des Projekts.",
+    "intro": "Ein Projekt fasst Repositories von einer oder mehreren Forges zusammen. Boards ranken die Issues des Projekts. Jedes Projekt hat eine eigene Seite; teile ihre Adresse, z. B. in der README des Repositorys. Nur Instanz-Admins sehen diese Liste.",
     "none": "Noch keine Projekte.",
     "create": "Neues Projekt",
     "name": "Name",
@@ -265,7 +263,9 @@
     "invitesIntro": "Personen über ihr Forge-Handle hinzufügen, z. B. github.com:octocat. Sie müssen sich noch nicht angemeldet haben.",
     "noInvites": "Noch niemand eingeladen.",
     "invite": "Einladen",
-    "uninvite": "Entfernen"
+    "uninvite": "Entfernen",
+    "loginToVote": "Melde dich an, um Issues zu vergleichen und mitzuentscheiden, was zuerst kommt.",
+    "noPublicBoards": "Dieses Projekt hat keine öffentlichen Rankings. Melde dich an, um seine Boards zu sehen."
   },
   "picker": {
     "forge": "Forge",

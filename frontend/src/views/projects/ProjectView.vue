@@ -11,10 +11,12 @@ import RepositoryPicker from '@/components/RepositoryPicker.vue'
 import ProjectVotingSettings from '@/components/ProjectVotingSettings.vue'
 import WeightsEditor from '@/components/WeightsEditor.vue'
 import { formatDateTime } from '@/lib/format'
+import { useSessionStore } from '@/stores/session'
 
 const props = defineProps<{ slug: string }>()
 const { t, te } = useI18n()
 const router = useRouter()
+const session = useSessionStore()
 
 const project = ref<Project | null>(null)
 const repositories = ref<Repository[]>([])
@@ -37,6 +39,12 @@ function message(e: unknown): string {
 async function load() {
   try {
     const base = `/projects/${props.slug}`
+    // Without login this is the project's landing page: name, description
+    // and the boards with a public ranking.
+    if (!session.isLoggedIn) {
+      project.value = (await api.get<{ project: Project }>(base)).project
+      return
+    }
     const [p, r, a] = await Promise.all([
       api.get<{ project: Project }>(base),
       api.get<{ repositories: Repository[] }>(`${base}/repositories`),
@@ -90,7 +98,7 @@ async function deleteProject() {
   if (!project.value || !window.confirm(t('projects.deleteConfirm', { name: project.value.name })))
     return
   await act(() => api.delete(base()))
-  if (!failure.value) await router.push('/projects')
+  if (!failure.value) await router.push(session.isAdmin ? '/admin/projects' : '/')
 }
 
 function added() {
@@ -102,8 +110,8 @@ onMounted(load)
 </script>
 
 <template>
-  <p>
-    <RouterLink to="/projects">← {{ t('projects.back') }}</RouterLink>
+  <p v-if="session.isAdmin">
+    <RouterLink to="/admin/projects">← {{ t('projects.back') }}</RouterLink>
   </p>
   <p v-if="failure" role="alert" class="notice danger">{{ failure }}</p>
   <p v-if="notice" role="status" class="notice success">{{ notice }}</p>
@@ -111,22 +119,39 @@ onMounted(load)
   <template v-if="project">
     <h1>{{ project.name }}</h1>
     <p v-if="project.description">{{ project.description }}</p>
+    <p v-if="!session.isLoggedIn" class="card login-prompt" data-testid="login-prompt">
+      {{ t('projects.loginToVote') }}
+      <RouterLink
+        :to="{ name: 'login', query: { return_to: `/projects/${slug}` } }"
+        class="btn btn-primary"
+        >{{ t('nav.login') }}</RouterLink
+      >
+    </p>
 
     <section class="card" aria-labelledby="boards-heading">
       <h2 id="boards-heading">{{ t('projects.boards') }}</h2>
       <ul v-if="project.boards?.length" class="plain">
         <li v-for="board in project.boards" :key="board.id">
-          <RouterLink :to="`/projects/${slug}/boards/${board.id}`">{{ board.name }}</RouterLink>
+          <RouterLink
+            :to="
+              session.isLoggedIn
+                ? `/projects/${slug}/boards/${board.id}`
+                : `/projects/${slug}/boards/${board.id}/ranking`
+            "
+            >{{ board.name }}</RouterLink
+          >
           <span class="muted"> · {{ t('projects.issues', { count: board.issues_count }) }}</span>
         </li>
       </ul>
-      <p v-else class="muted">{{ t('projects.noBoards') }}</p>
+      <p v-else class="muted">
+        {{ session.isLoggedIn ? t('projects.noBoards') : t('projects.noPublicBoards') }}
+      </p>
       <RouterLink v-if="canAdmin" :to="`/projects/${slug}/boards/new`" class="btn btn-primary">
         {{ t('projects.newBoard') }}
       </RouterLink>
     </section>
 
-    <section class="card" aria-labelledby="repos-heading">
+    <section v-if="session.isLoggedIn" class="card" aria-labelledby="repos-heading">
       <h2 id="repos-heading">{{ t('projects.repositories') }}</h2>
       <ul v-if="repositories.length" class="plain repos" data-testid="repositories">
         <li v-for="repo in repositories" :key="repo.id">
@@ -179,7 +204,7 @@ onMounted(load)
       </template>
     </section>
 
-    <section class="card" aria-labelledby="admins-heading">
+    <section v-if="session.isLoggedIn" class="card" aria-labelledby="admins-heading">
       <h2 id="admins-heading">{{ t('projects.admins') }}</h2>
       <ul class="plain">
         <li v-for="admin in admins" :key="admin.id" class="admin">
@@ -225,6 +250,13 @@ onMounted(load)
 </template>
 
 <style scoped>
+.login-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
 .plain {
   list-style: none;
   padding: 0;

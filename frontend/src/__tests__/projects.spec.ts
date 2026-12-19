@@ -121,6 +121,38 @@ describe('board settings', () => {
   })
 })
 
+describe('project landing page without login', () => {
+  it('shows the project, its public boards and a login button', async () => {
+    const fetchMock = mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ forges: [github] })],
+      'GET /projects/core': [
+        200,
+        {
+          project: {
+            ...project,
+            can_admin: false,
+            description: 'Our backlog',
+            boards: [{ id: 4, name: 'Roadmap', issues_count: 9 }],
+          },
+        },
+      ],
+    })
+    const wrapper = await mountApp('/projects/core')
+    expect(wrapper.get('h1').text()).toBe('Core')
+    expect(wrapper.text()).toContain('Our backlog')
+    expect(wrapper.get('a[href="/projects/core/boards/4/ranking"]').text()).toBe('Roadmap')
+    expect(wrapper.get('[data-testid=login-prompt] a').attributes('href')).toBe(
+      '/login?return_to=/projects/core',
+    )
+    expect(wrapper.find('[aria-labelledby=repos-heading]').exists()).toBe(false)
+    expect(wrapper.find('a[href="/admin/projects"]').exists()).toBe(false)
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).not.toContain(
+      '/api/v1/projects/core/repositories',
+    )
+  })
+})
+
 describe('project page', () => {
   function projectRoutes(extra = {}) {
     return {

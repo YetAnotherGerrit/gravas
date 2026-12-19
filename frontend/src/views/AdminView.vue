@@ -8,6 +8,7 @@ const { t } = useI18n()
 <template>
   <h1>{{ t('admin.title') }}</h1>
   <nav class="tabs" :aria-label="t('admin.tabs')">
+    <RouterLink :to="{ name: 'admin-projects' }">{{ t('admin.projects') }}</RouterLink>
     <RouterLink :to="{ name: 'admin-users' }">{{ t('admin.users') }}</RouterLink>
     <RouterLink :to="{ name: 'admin-forges' }">{{ t('admin.forges') }}</RouterLink>
     <RouterLink :to="{ name: 'admin-audit' }">{{ t('admin.audit') }}</RouterLink>

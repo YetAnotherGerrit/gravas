@@ -13,8 +13,15 @@ RSpec.describe "Projects API" do
       expect(response).to have_http_status(:unauthorized)
     end
 
+    it "lets only instance admins create projects" do
+      login_github(forge)
+      post "/api/v1/projects", params: { project: { name: "Acme Core" } }
+      expect(response).to have_http_status(:forbidden)
+    end
+
     it "creates a project and makes the creator its admin" do
       user = login_github(forge)
+      user.update!(instance_admin: true)
       post "/api/v1/projects", params: { project: { name: "Acme Core", description: "Main backlog" } }
       expect(response).to have_http_status(:created)
       expect(json["project"]).to include("slug" => "acme-core", "can_admin" => true)
@@ -24,8 +31,40 @@ RSpec.describe "Projects API" do
       expect(json["projects"].map { it["slug"] }).to eq([ "acme-core" ])
     end
 
-    it "validates slugs" do
+    it "lists all projects only to instance admins, others see the ones they take part in" do
+      user = login_github(forge)
+      admin_of, voted_in, skipped_in = create_list(:project, 3)
+      create(:project, name: "Elsewhere")
+      admin_of.memberships.create!(user:, role: "admin")
+      repository = create(:repository)
+      a, b = create_list(:issue, 2, repository:)
+      Vote.create!(project: voted_in, issue_low_id: a.id, issue_high_id: b.id, outcome: "tie", voter: user,
+        matchup_nonce: "n", created_at: Time.current)
+      Skip.create!(project: skipped_in, issue_low_id: a.id, issue_high_id: b.id, voter: user)
+
+      get "/api/v1/projects"
+      expect(json["projects"].map { it["slug"] }).to match_array([ admin_of, voted_in, skipped_in ].map(&:slug))
+
+      user.update!(instance_admin: true)
+      get "/api/v1/projects"
+      expect(json["projects"].size).to eq(4)
+    end
+
+    it "shows the landing page without login, with boards whose ranking is public" do
+      project = create(:project, description: "Our backlog")
+      create(:board, project:, name: "Open", visibility: "public")
+      create(:board, project:, name: "Voters", visibility: "voters")
+      get "/api/v1/projects/#{project.slug}"
+      expect(json["project"]).to include("name" => project.name, "description" => "Our backlog", "can_admin" => false)
+      expect(json["project"]["boards"].map { it["name"] }).to eq([ "Open" ])
+
       login_github(forge)
+      get "/api/v1/projects/#{project.slug}"
+      expect(json["project"]["boards"].map { it["name"] }).to eq(%w[Open Voters])
+    end
+
+    it "validates slugs" do
+      login_github(forge).update!(instance_admin: true)
       post "/api/v1/projects", params: { project: { name: "X", slug: "Not valid!" } }
       expect(json.dig("error", "fields")).to have_key("slug")
     end

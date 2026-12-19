@@ -15,25 +15,23 @@ RSpec.describe "Boards across projects" do
     board
   end
 
-  it "lists only boards with a public ranking without login" do
-    public_board = board_with(public_repo, name: "Open")
-    public_board.update!(visibility: "public")
-    board_with(create(:repository), name: "Voters only")
-    board_with(private_repo, name: "Secret").update!(visibility: "public")
-
+  it "requires login: without it, projects are reached through their own address" do
+    board_with(public_repo, name: "Open").update!(visibility: "public")
     get "/api/v1/boards"
-    expect(response).to have_http_status(:ok)
-    expect(json["boards"].map { it["name"] }).to eq([ "Open" ])
-    expect(json["boards"].sole).to include("can_vote" => false, "can_view_ranking" => true)
-    expect(json["boards"].sole).not_to have_key("progress")
+    expect(response).to have_http_status(:unauthorized)
   end
 
-  it "lists visible boards with progress, unfinished first" do
+  it "lists visible boards of the user's projects with progress, unfinished first" do
     user = login_github(forge)
-    fresh = board_with(public_repo, name: "Fresh")
-    started = board_with(create(:repository), name: "Started")
+    mine = create(:project)
+    mine.memberships.create!(user:, role: "admin")
+    voted = create(:project)
+    fresh = board_with(public_repo, name: "Fresh", project: mine)
+    started = board_with(create(:repository), name: "Started", project: voted)
     board_with(private_repo, name: "Secret")
-    empty = board_with(create(:repository), name: "Empty", issues: 1)
+    small = create(:project).tap { it.memberships.create!(user:, role: "admin") }
+    empty = board_with(create(:repository), name: "Empty", issues: 1, project: small)
+    board_with(create(:repository), name: "Someone else's").update!(visibility: "public")
 
     a, b = started.issues.order(:id).first(2)
     Vote.create!(project: started.project, issue_low_id: a.id,

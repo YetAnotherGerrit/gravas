@@ -29,18 +29,14 @@ export function createAppRouter() {
         component: () => import('@/views/AccountView.vue'),
         meta: { requiresAuth: true },
       },
-      {
-        path: '/projects',
-        name: 'projects',
-        component: () => import('@/views/projects/ProjectsView.vue'),
-        meta: { requiresAuth: true },
-      },
+      // Projects are separate: each has its own landing page (also without
+      // login, e.g. linked from a README); only instance admins list them all.
+      { path: '/projects', redirect: { name: 'admin-projects' } },
       {
         path: '/projects/:slug',
         name: 'project',
         component: () => import('@/views/projects/ProjectView.vue'),
         props: true,
-        meta: { requiresAuth: true },
       },
       {
         path: '/projects/:slug/boards/new',
@@ -84,6 +80,11 @@ export function createAppRouter() {
         meta: { requiresAuth: true, requiresAdmin: true },
         children: [
           { path: '', redirect: { name: 'admin-users' } },
+          {
+            path: 'projects',
+            name: 'admin-projects',
+            component: () => import('@/views/projects/ProjectsView.vue'),
+          },
           {
             path: 'users',
             name: 'admin-users',

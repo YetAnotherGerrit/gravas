@@ -31,45 +31,17 @@ function board(id: number, name: string, status: string, project = { slug: 'core
 }
 
 describe('home page when logged out', () => {
-  it('lists boards with a public ranking, linking to the ranking only', async () => {
-    mockApi({
+  it('shows the intro without any project or board links', async () => {
+    const fetchMock = mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, sessionResponse({ forges: [github] })],
-      'GET /boards': [
-        200,
-        {
-          boards: [
-            {
-              ...board(7, 'Roadmap', 'done'),
-              status: undefined,
-              progress: undefined,
-              can_vote: false,
-              can_view_ranking: true,
-            },
-          ],
-        },
-      ],
     })
     const wrapper = await mountApp('/')
     expect(wrapper.find('h1').text()).toBe('Welcome to Gravas')
-    expect(wrapper.text()).toContain('Public rankings')
-    const card = wrapper.get('[data-testid=home-board-7]')
-    expect(card.findAll('a').map((a) => a.attributes('href'))).toEqual([
-      '/projects/core/boards/7/ranking',
-      '/projects/core/boards/7/ranking',
-    ])
-    expect(card.text()).not.toContain('Done')
-  })
-
-  it('shows no board section when nothing is public', async () => {
-    mockApi({
-      'GET /meta': [200, meta],
-      'GET /session': [200, sessionResponse({ forges: [github] })],
-      'GET /boards': [200, { boards: [] }],
-    })
-    const wrapper = await mountApp('/')
-    expect(wrapper.text()).not.toContain('Public rankings')
-    expect(wrapper.text()).not.toContain('There are no boards yet.')
+    expect(wrapper.findAll('a').some((a) => a.attributes('href')?.startsWith('/projects'))).toBe(
+      false,
+    )
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/boards'))).toBe(false)
   })
 })
 
@@ -104,14 +76,28 @@ describe('home page when logged in', () => {
     expect(wrapper.find('[data-testid=version]').exists()).toBe(false)
   })
 
-  it('points to projects when there are no boards', async () => {
+  it('explains how to find a project when the user takes part in none', async () => {
     mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, sessionResponse({ user: makeUser(), forges: [github] })],
       'GET /boards': [200, { boards: [] }],
     })
     const wrapper = await mountApp('/')
-    expect(wrapper.text()).toContain('There are no boards yet.')
-    expect(wrapper.find('a[href="/projects"].btn').exists()).toBe(true)
+    expect(wrapper.text()).toContain('You are not taking part in any project yet.')
+    expect(wrapper.find('a[href="/admin/projects"]').exists()).toBe(false)
+  })
+
+  it('offers instance admins to create a project, and the header has no project list', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [
+        200,
+        sessionResponse({ user: makeUser({ instance_admin: true }), forges: [github] }),
+      ],
+      'GET /boards': [200, { boards: [] }],
+    })
+    const wrapper = await mountApp('/')
+    expect(wrapper.find('a[href="/admin/projects"].btn').exists()).toBe(true)
+    expect(wrapper.find('header a[href="/projects"]').exists()).toBe(false)
   })
 })
