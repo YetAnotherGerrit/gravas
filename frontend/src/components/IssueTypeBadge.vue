@@ -1,14 +1,27 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { labelTextColor } from '@/lib/labels'
+
 // The issue's type (GitHub issue type, GitLab issue/incident/task), shown
-// before the labels and styled apart from them.
-defineProps<{ type: string }>()
+// before the labels and styled apart from them: square corners, bold. GitHub
+// types have a color; GitLab types are shown outlined.
+const props = defineProps<{ type: string; color?: string | null }>()
 const { t } = useI18n()
+const style = computed(() =>
+  props.color
+    ? {
+        backgroundColor: props.color,
+        color: labelTextColor(props.color),
+        borderColor: 'transparent',
+      }
+    : {},
+)
 </script>
 
 <template>
-  <span class="issue-type"
+  <span class="issue-type" :style="style"
     ><span class="visually-hidden">{{ t('issue.type') }}: </span>{{ type }}</span
   >
 </template>

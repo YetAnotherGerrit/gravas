@@ -22,13 +22,14 @@ RSpec.describe Forge::Github::Adapter, "repositories and issues" do
         "Link" => '<https://api.github.com/repositories/555/issues?page=2&per_page=100>; rel="next"'),
         body: [ gh_issue(id: 1, labels: %w[bug]), gh_issue(id: 2, pull_request: { "url" => "x" }) ].to_json)
     stub_request(:get, "https://api.github.com/repositories/555/issues?page=2&per_page=100")
-      .to_return(status: 200, headers: json_headers, body: [ gh_issue(id: 3, type: { "name" => "Bug" }) ].to_json)
+      .to_return(status: 200, headers: json_headers, body: [ gh_issue(id: 3, type: { "name" => "Bug", "color" => "red" }) ].to_json)
 
     page = adapter.list_issues(repository, since: Time.utc(2026, 1, 1))
     expect(page.issues.map(&:forge_issue_id)).to eq(%w[1 2 3])
     expect(page.issues.map(&:skip)).to eq([ false, true, false ])
     expect(page.issues.first).to have_attributes(labels: [ { name: "bug", color: "#d73a4a" } ], reactions: 2, state: "open")
-    expect(page.issues.last.issue_type).to eq("Bug")
+    expect(page.issues.last).to have_attributes(issue_type: "Bug", issue_type_color: "#d1242f")
+    expect(page.issues.first.issue_type_color).to be_nil
     expect(page.etag).to eq('W/"e1"')
   end
 
@@ -98,7 +99,7 @@ RSpec.describe Forge::Gitlab::Adapter, "repositories and issues" do
     issues = forge.adapter.list_issues(repository).issues
     expect(issues.map(&:forge_issue_id)).to eq(%w[1 2 3])
     expect(issues.first).to have_attributes(labels: [ { name: "feature", color: "#428BCA" } ], milestone: "v1",
-      assignees: [ "alice" ], author: "bob", reactions: 3, state: "open", issue_type: "issue")
+      assignees: [ "alice" ], author: "bob", reactions: 3, state: "open", issue_type: "issue", issue_type_color: nil)
     expect(issues[1].skip).to be(true)
     expect(issues[2].state).to eq("closed")
   end

@@ -232,6 +232,7 @@ export interface Issue {
   repository: string
   labels: IssueLabel[]
   issue_type: string | null
+  issue_type_color?: string | null
   milestone: string | null
   assignees: string[]
   author: string | null

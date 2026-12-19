@@ -52,6 +52,7 @@ class IssueUpserter
       labels: labels.map { it[:name] },
       label_colors: labels.to_h { [ it[:name], it[:color] ] }.compact,
       issue_type: data.issue_type,
+      issue_type_color: data.issue_type_color,
       milestone: data.milestone,
       state: data.skip ? "deleted" : data.state, # e.g. made confidential: hide it
       assignees: data.assignees,

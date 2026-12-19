@@ -114,7 +114,11 @@ onMounted(load)
               <span class="muted ref">{{ entry.issue.repository }}#{{ entry.issue.number }}</span>
               <span v-if="entry.matches === 0" class="badge">{{ t('ranking.new') }}</span>
               <div v-if="entry.issue.issue_type || entry.issue.labels.length" class="labels">
-                <IssueTypeBadge v-if="entry.issue.issue_type" :type="entry.issue.issue_type" />
+                <IssueTypeBadge
+                  v-if="entry.issue.issue_type"
+                  :type="entry.issue.issue_type"
+                  :color="entry.issue.issue_type_color"
+                />
                 <LabelChip
                   v-for="label in entry.issue.labels"
                   :key="label.name"

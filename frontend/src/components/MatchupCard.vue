@@ -19,7 +19,11 @@ const expanded = ref(false)
       <a :href="issue.html_url" target="_blank" rel="noopener noreferrer">{{ issue.title }}</a>
     </h2>
     <div v-if="issue.issue_type || issue.labels.length" class="labels">
-      <IssueTypeBadge v-if="issue.issue_type" :type="issue.issue_type" />
+      <IssueTypeBadge
+        v-if="issue.issue_type"
+        :type="issue.issue_type"
+        :color="issue.issue_type_color"
+      />
       <LabelChip
         v-for="label in issue.labels"
         :key="label.name"

@@ -18,7 +18,11 @@ const { t } = useI18n()
       <span class="muted ref">{{ issue.repository }}#{{ issue.number }}</span>
     </div>
     <div class="meta">
-      <IssueTypeBadge v-if="issue.issue_type" :type="issue.issue_type" />
+      <IssueTypeBadge
+        v-if="issue.issue_type"
+        :type="issue.issue_type"
+        :color="issue.issue_type_color"
+      />
       <LabelChip
         v-for="label in issue.labels"
         :key="label.name"

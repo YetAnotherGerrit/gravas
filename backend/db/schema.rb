@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230009) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -128,6 +128,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230009) do
     t.datetime "closed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "issue_type_color"
     t.index ["assignees"], name: "index_issues_on_assignees", using: :gin
     t.index ["labels"], name: "index_issues_on_labels", using: :gin
     t.index ["repository_id", "forge_issue_id"], name: "index_issues_on_repository_id_and_forge_issue_id", unique: true

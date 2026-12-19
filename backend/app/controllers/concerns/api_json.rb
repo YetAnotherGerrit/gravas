@@ -65,7 +65,7 @@ module ApiJson
   def issue_json(issue, body: false)
     json = { id: issue.id, number: issue.number, title: issue.title, state: issue.state, html_url: issue.html_url,
              repository: issue.repository.full_path, labels: issue.labels.map { { name: it, color: issue.label_colors[it] } },
-             issue_type: issue.issue_type, milestone: issue.milestone, assignees: issue.assignees,
+             issue_type: issue.issue_type, issue_type_color: issue.issue_type_color, milestone: issue.milestone, assignees: issue.assignees,
              author: issue.author, reactions: issue.reactions, forge_updated_at: issue.forge_updated_at }
     json[:body_html] = issue.body_html if body
     json

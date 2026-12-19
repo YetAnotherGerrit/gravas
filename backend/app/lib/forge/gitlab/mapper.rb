@@ -13,6 +13,7 @@ module Forge
           body_md: hash["description"],
           labels: Array(hash["labels"]).map { |l| l.is_a?(Hash) ? { name: l["name"], color: l["color"] } : { name: l.to_s, color: nil } },
           issue_type: hash["issue_type"],
+          issue_type_color: nil, # GitLab types have no color
           milestone: hash.dig("milestone", "title"),
           state: hash["state"] == "closed" ? "closed" : "open",
           assignees: Array(hash["assignees"]).map { it["username"] }.compact,

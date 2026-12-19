@@ -52,7 +52,7 @@ module Forge
 
   # An issue normalized across forges.
   IssueData = Data.define(
-    :forge_issue_id, :number, :title, :body_md, :labels, :issue_type, :milestone, :state,
+    :forge_issue_id, :number, :title, :body_md, :labels, :issue_type, :issue_type_color, :milestone, :state,
     :assignees, :author, :reactions, :html_url, :created_at, :updated_at, :closed_at, :skip
   )
 

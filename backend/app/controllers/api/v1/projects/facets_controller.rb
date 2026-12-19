@@ -14,7 +14,7 @@ module Api
           render json: {
             labels: labels(issues),
             milestones: count(issues.where.not(milestone: nil).group(:milestone)),
-            issue_types: count(issues.where.not(issue_type: nil).group(:issue_type)),
+            issue_types: issue_types(issues),
             assignees: count(issues.group(Arel.sql("jsonb_array_elements_text(issues.assignees)"))),
             repositories: @project.repositories.order(:full_path).map { { id: it.id, full_path: it.full_path } }
           }
@@ -26,6 +26,11 @@ module Api
           counts = issues.group(Arel.sql("jsonb_array_elements_text(issues.labels)")).count
           colors = issues.where("jsonb_array_length(issues.labels) > 0").pluck(:label_colors).reduce({}, :merge)
           counts.sort_by { |name, n| [ -n, name.downcase ] }.map { |name, n| { name:, color: colors[name], count: n } }
+        end
+
+        def issue_types(issues)
+          colors = issues.where.not(issue_type_color: nil).distinct.pluck(:issue_type, :issue_type_color).to_h
+          count(issues.where.not(issue_type: nil).group(:issue_type)).map { it.merge(color: colors[it[:name]]) }
         end
 
         def count(relation)

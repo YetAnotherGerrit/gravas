@@ -91,6 +91,7 @@ function toggleState(state: 'open' | 'closed', on: boolean) {
         v-model="issueTypes"
         :legend="t('board.filter.issueTypes')"
         :options="facets.issue_types"
+        swatches
       />
       <FacetPicker
         v-model="milestones"

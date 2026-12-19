@@ -59,7 +59,12 @@ const ranking = {
       score: 1532.4,
       uncertainty: 120.2,
       matches: 4,
-      issue: { ...issue(2), issue_type: 'Bug', labels: [{ name: 'ui', color: '#a2eeef' }] },
+      issue: {
+        ...issue(2),
+        issue_type: 'Bug',
+        issue_type_color: '#d1242f',
+        labels: [{ name: 'ui', color: '#a2eeef' }],
+      },
     },
     { rank: 2, score: 1500, uncertainty: 350, matches: 0, issue: issue(1) },
   ],
@@ -81,6 +86,7 @@ describe('ranking page', () => {
     expect(rows[0]!.text()).toContain('Issue 2')
     expect(rows[0]!.text()).toContain('1532')
     expect(rows[0]!.get('.issue-type').text()).toBe('Type: Bug')
+    expect(rows[0]!.get('.issue-type').attributes('style')).toContain('background-color')
     expect(rows[1]!.find('.issue-type').exists()).toBe(false)
     expect(rows[1]!.text()).toContain('new')
     expect(wrapper.get('[data-testid=ranking-meta]').text()).toContain('7 votes · confidence 42%')
