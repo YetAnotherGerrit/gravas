@@ -244,7 +244,11 @@
       "last_admin": "Ein Projekt braucht mindestens einen Admin.",
       "reauth_required": "Dein Forge-Login ist abgelaufen. Melde dich ab und wieder an.",
       "api_scope_required": "Erteile zuerst GitLab-Schreibzugriff."
-    }
+    },
+    "voting": "Abstimmung",
+    "revoteAfter": "Erneut fragen nach (Tagen)",
+    "revoteAfterHelp": "Nach so vielen Tagen werden bereits entschiedene oder übersprungene Paare auf allen Boards dieses Projekts erneut vorgelegt. Leer lassen, um nie erneut zu fragen.",
+    "votingSaved": "Gespeichert."
   },
   "picker": {
     "forge": "Forge",
@@ -303,12 +307,10 @@
     "voting": "Abstimmung",
     "coverage": "Vergleiche pro Issue",
     "coverageHelp": "Jede Person vergleicht jedes Issue so oft, bevor sie fertig ist (1–20).",
-    "revoteAfter": "Erneut fragen nach (Tagen)",
-    "revoteAfterHelp": "Nach so vielen Tagen werden bereits entschiedene Paare erneut vorgelegt. Leer lassen, um nie erneut zu fragen.",
     "rankingSettings": "Rangliste",
     "algorithm": "Algorithmus",
     "decay": "Halbwertszeit von Stimmen (Tage)",
-    "decayHelp": "Ältere Stimmen zählen weniger: Nach so vielen Tagen zählt eine Stimme halb. Leer lassen, damit alle Stimmen voll zählen. Paare werden nach dieser Zeit auch erneut vorgelegt.",
+    "decayHelp": "Ältere Stimmen zählen in der Rangliste dieses Boards weniger: Nach so vielen Tagen zählt eine Stimme halb. Leer lassen, damit alle Stimmen voll zählen.",
     "visibility": "Wer die Rangliste sehen kann",
     "visibilityHelp": "Ranglisten von Boards mit Issues aus privaten Repositories sind nie öffentlich; sie sind dann für Abstimmende sichtbar.",
     "visibilities": {

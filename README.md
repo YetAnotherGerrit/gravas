@@ -156,15 +156,16 @@ while you edit it. Issues can also be excluded from a board by hand.
 
 Voters compare two issues of a board at a time: pick one, call it a tie, or
 skip the pair. The keyboard works too (`1`/`←`, `2`/`→`, `T`, `S`). Gravas
-prefers the issues a voter has compared least and never shows a decided pair
-again, until the board's "ask again after" period (if set) has passed; a new
-vote on the same pair then replaces the old one. A voter is done once every
-issue has been compared "comparisons per issue" times (default 3).
+prefers the issues a voter has compared least. A voter is done with a board
+once every issue on it has been compared "comparisons per issue" times
+(default 3, set per board).
 
 Voters always answer the same question, "Which of these should we tackle
-first?", in their own language. All boards of a project share their votes: a
-comparison made on one board counts on every board of the project that
-contains both issues.
+first?", in their own language. All boards of a project share their votes and
+skips: a comparison made or skipped on one board counts on every board of the
+project that contains both issues. A decided or skipped pair is not shown to
+the same voter again, unless the project sets "ask again after (days)"; once
+that has passed, a new vote on the pair replaces the old one.
 
 ### Rankings
 

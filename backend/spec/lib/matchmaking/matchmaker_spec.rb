@@ -63,7 +63,7 @@ RSpec.describe Matchmaking::Matchmaker do
   it "treats skipped pairs as unavailable" do
     a, b, c, d = issues
     [ [ a, b ], [ a, c ], [ a, d ] ].each do |x, y|
-      Skip.create!(board:, voter: user, issue_low_id: [ x.id, y.id ].min, issue_high_id: [ x.id, y.id ].max)
+      Skip.create!(project:, voter: user, issue_low_id: [ x.id, y.id ].min, issue_high_id: [ x.id, y.id ].max)
     end
     10.times { expect(call.pair).not_to include(a.id) }
   end
@@ -103,7 +103,7 @@ RSpec.describe Matchmaking::Matchmaker do
   end
 
   context "with a revote window" do
-    before { board.update!(revote_after_days: 30) }
+    before { project.update!(revote_after_days: 30) }
 
     it "makes pairs eligible again after the window and reports when" do
       a, b, c, d = issues

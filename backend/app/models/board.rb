@@ -10,14 +10,12 @@ class Board < ApplicationRecord
   has_many :board_issues, dependent: :delete_all
   has_many :issues, through: :board_issues
   has_many :exclusions, class_name: "BoardExclusion", dependent: :delete_all
-  has_many :skips, dependent: :delete_all
   has_many :rating_snapshots, dependent: :delete_all
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :algorithm, inclusion: { in: Ranking::ALGORITHMS.keys }
   validates :visibility, inclusion: { in: VISIBILITIES }
   validates :coverage_k, numericality: { only_integer: true, in: 1..20 }
-  validates :revote_after_days, numericality: { only_integer: true, in: 1..3650 }, allow_nil: true
   validates :decay_half_life_days, numericality: { only_integer: true, in: 1..3650 }, allow_nil: true
   validate :filter_is_valid
   validate :algo_params_are_valid
@@ -68,13 +66,6 @@ class Board < ApplicationRecord
 
   def board_filter
     BoardFilter.new(filter, project:)
-  end
-
-  # How long a decided (or skipped) pair stays out of a voter's queue; nil
-  # means for good. revote_after_days wins, else the decay half-life.
-  def revote_window
-    days = revote_after_days.presence || decay_half_life_days.presence
-    days&.days
   end
 
   def private_issues?

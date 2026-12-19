@@ -244,7 +244,11 @@
       "last_admin": "A project needs at least one admin.",
       "reauth_required": "Your forge login expired. Log out and in again.",
       "api_scope_required": "Grant GitLab write access first."
-    }
+    },
+    "voting": "Voting",
+    "revoteAfter": "Ask again after (days)",
+    "revoteAfterHelp": "After this many days, voters are asked again about pairs they already decided or skipped, on all boards of this project. Leave empty to never ask again.",
+    "votingSaved": "Saved."
   },
   "picker": {
     "forge": "Forge",
@@ -303,12 +307,10 @@
     "voting": "Voting",
     "coverage": "Comparisons per issue",
     "coverageHelp": "Each voter compares every issue this many times before they are done (1–20).",
-    "revoteAfter": "Ask again after (days)",
-    "revoteAfterHelp": "After this many days, voters are asked about pairs they already decided again. Leave empty to never ask again.",
     "rankingSettings": "Ranking",
     "algorithm": "Algorithm",
     "decay": "Vote half-life (days)",
-    "decayHelp": "Older votes count less: after this many days a vote counts half. Leave empty to count all votes fully. Pairs also come back for re-voting after this time.",
+    "decayHelp": "Older votes count less in this board's ranking: after this many days a vote counts half. Leave empty to count all votes fully.",
     "visibility": "Who can see the ranking",
     "visibilityHelp": "Rankings of boards with issues from private repositories are never public; they are shown to voters instead.",
     "visibilities": {

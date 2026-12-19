@@ -15,7 +15,6 @@ const board = {
   id: 4,
   name: 'Bugs',
   can_vote: true,
-  revote_after_days: null,
 }
 
 function issue(id: number): Issue {

@@ -1,10 +1,11 @@
 module Matchmaking
   # Picks the next pair of issues for one voter on one board.
   #
-  # A pair is "covered" for the voter while it has an active vote (or, on this
-  # board, a skip) younger than the board's revote window. An issue's coverage
-  # is how many of its pairs the voter has decided. The voter is done when no
-  # issue below k (coverage_k, capped at N-1) has an uncovered pair left.
+  # A pair is "covered" for the voter while it has an active vote or a skip
+  # (both per project) younger than the project's revote window. An issue's
+  # coverage is how many of its pairs the voter has decided. The voter is done
+  # when no issue below k (coverage_k, capped at N-1) has an uncovered pair
+  # left.
   #
   # Issue A: lowest coverage first, then highest uncertainty (new issues have
   # no rating yet and come first). Issue B: an uncovered partner of A, lowest
@@ -44,14 +45,16 @@ module Matchmaking
       @ratings = ratings
       pair = pick(ids, k, coverage, blocked)
       progress = progress(ids, k, coverage).merge(confidence: @board.live_snapshot&.confidence&.round(3))
-      next_eligible_at = (expiries.min + @board.revote_window if pair.nil? && @board.revote_window && expiries.any?)
+      next_eligible_at = (expiries.min + revote_window if pair.nil? && revote_window && expiries.any?)
       Result.new(pair:, progress:, next_eligible_at:)
     end
 
     private
 
+    def revote_window = @board.project.revote_window
+
     def window_start
-      @board.revote_window && @now - @board.revote_window
+      revote_window && @now - revote_window
     end
 
     def decided_pairs(ids)
@@ -61,7 +64,7 @@ module Matchmaking
     end
 
     def skipped_pairs(ids)
-      scope = @board.skips.where(voter_id: @user.id, issue_low_id: ids, issue_high_id: ids)
+      scope = @board.project.skips.where(voter_id: @user.id, issue_low_id: ids, issue_high_id: ids)
       scope = scope.where(created_at: window_start..) if window_start
       scope.pluck(:issue_low_id, :issue_high_id, :created_at)
     end

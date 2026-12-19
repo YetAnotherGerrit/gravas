@@ -33,7 +33,8 @@ module ApiJson
   def project_json(project, detail: false)
     json = { slug: project.slug, name: project.name, description: project.description,
              repositories_count: project.project_repositories.size, boards_count: project.boards.size,
-             can_admin: project.admin?(current_user), created_at: project.created_at }
+             can_admin: project.admin?(current_user), revote_after_days: project.revote_after_days,
+             created_at: project.created_at }
     json[:boards] = project.boards.order(:name).map { board_json(it) } if detail
     json
   end
@@ -54,7 +55,7 @@ module ApiJson
     { id: board.id, name: board.name, filter: board.filter,
       algorithm: board.algorithm, coverage_k: board.coverage_k, visibility: board.visibility,
       issues_count: board.issues_count, materialized_at: board.materialized_at, exclusions_count: board.exclusions.size,
-      updated_at: board.updated_at, revote_after_days: board.revote_after_days,
+      updated_at: board.updated_at,
       decay_half_life_days: board.decay_half_life_days,
       algo_params: Ranking.params_for(board.algorithm, board.algo_params),
       ranking_public: board.ranking_public?,

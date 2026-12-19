@@ -17,7 +17,6 @@ const board = {
   algo_params: { k: 32 },
   visibility: 'public',
   coverage_k: 3,
-  revote_after_days: null,
   decay_half_life_days: null,
   filter: emptyFilter(),
   issues_count: 2,

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230008) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230009) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,7 +54,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230008) do
     t.string "algorithm", default: "elo", null: false
     t.jsonb "algo_params", default: {}, null: false
     t.integer "decay_half_life_days"
-    t.integer "revote_after_days"
     t.integer "coverage_k", default: 3, null: false
     t.string "visibility", default: "voters", null: false
     t.jsonb "voter_policy", default: {"mode" => "logged_in"}, null: false
@@ -167,6 +166,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230008) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "role_weights", default: {}, null: false
+    t.integer "revote_after_days"
     t.index ["created_by_id"], name: "index_projects_on_created_by_id"
     t.index ["slug"], name: "index_projects_on_slug", unique: true
   end
@@ -228,12 +228,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230008) do
   end
 
   create_table "skips", force: :cascade do |t|
-    t.bigint "board_id", null: false
     t.bigint "voter_id", null: false
     t.bigint "issue_low_id", null: false
     t.bigint "issue_high_id", null: false
     t.datetime "created_at", null: false
-    t.index ["board_id", "voter_id", "issue_low_id", "issue_high_id"], name: "index_skips_unique_pair", unique: true
+    t.bigint "project_id", null: false
+    t.index ["project_id", "voter_id", "issue_low_id", "issue_high_id"], name: "index_skips_unique_pair", unique: true
   end
 
   create_table "solid_cable_messages", force: :cascade do |t|
@@ -474,7 +474,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230008) do
   add_foreign_key "repositories", "identities", column: "connected_by_id", on_delete: :nullify
   add_foreign_key "repository_permissions", "repositories", on_delete: :cascade
   add_foreign_key "repository_permissions", "users", on_delete: :cascade
-  add_foreign_key "skips", "boards", on_delete: :cascade
+  add_foreign_key "skips", "projects", on_delete: :cascade
   add_foreign_key "skips", "users", column: "voter_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

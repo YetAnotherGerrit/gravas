@@ -84,6 +84,7 @@ export interface Project {
   repositories_count: number
   boards_count: number
   can_admin: boolean
+  revote_after_days: number | null
   created_at: string
   boards?: Board[]
 }
@@ -132,7 +133,6 @@ export interface Board {
   materialized_at: string | null
   exclusions_count: number
   updated_at: string
-  revote_after_days: number | null
   decay_half_life_days: number | null
   algo_params: Record<string, number>
   ranking_public: boolean

@@ -47,7 +47,7 @@ module Api
       private
 
       def project_params
-        params.require(:project).permit(:name, :slug, :description)
+        params.require(:project).permit(:name, :slug, :description, :revote_after_days)
       end
     end
   end

@@ -22,6 +22,7 @@ const project = {
   repositories_count: 1,
   boards_count: 0,
   can_admin: true,
+  revote_after_days: null,
   created_at: '',
   boards: [],
 }
@@ -155,6 +156,26 @@ describe('project page', () => {
       ...extra,
     }
   }
+
+  it('saves the "ask again after" interval for all boards', async () => {
+    let patched: unknown
+    mockApi(
+      projectRoutes({
+        'GET /projects/core/weights': [200, { role_weights: {}, voters: [] }] as [number, unknown],
+        'PATCH /projects/core': (init: RequestInit | undefined) => {
+          patched = JSON.parse(String(init?.body))
+          return [200, { project: { ...project, revote_after_days: 30 } }]
+        },
+      }),
+    )
+    const wrapper = await mountApp('/projects/core')
+    const section = wrapper.get('[aria-labelledby=voting-settings-heading]')
+    await section.get('input').setValue('30')
+    await section.get('form').trigger('submit')
+    await flushPromises()
+    expect(patched).toEqual({ project: { revote_after_days: 30 } })
+    expect(section.text()).toContain('Saved.')
+  })
 
   it('adds a repository from the picker', async () => {
     let posted: unknown

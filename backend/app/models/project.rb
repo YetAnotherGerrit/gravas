@@ -7,6 +7,7 @@ class Project < ApplicationRecord
   has_many :boards, dependent: :destroy
   has_many :weight_overrides, dependent: :delete_all
   has_many :votes # shared by all boards of the project
+  has_many :skips
 
   normalizes :slug, with: ->(s) { s.to_s.strip.downcase }
 
@@ -14,10 +15,15 @@ class Project < ApplicationRecord
   validates :slug, presence: true, uniqueness: true, length: { maximum: 60 },
     format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/ }, exclusion: { in: %w[new] }
   validates :description, length: { maximum: 2000 }
+  validates :revote_after_days, numericality: { only_integer: true, in: 1..3650 }, allow_nil: true
 
   before_validation { self.slug = name.to_s.parameterize.first(60).delete_suffix("-") if slug.blank? }
 
   def to_param = slug
+
+  # How long a decided or skipped pair stays out of a voter's queue; nil
+  # means for good.
+  def revote_window = revote_after_days&.days
 
   def admin?(user)
     return false unless user

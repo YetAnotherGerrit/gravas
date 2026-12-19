@@ -8,6 +8,7 @@ import type { Project, Repository, User } from '@/api/types'
 import CopyField from '@/components/CopyField.vue'
 import FormField from '@/components/FormField.vue'
 import RepositoryPicker from '@/components/RepositoryPicker.vue'
+import ProjectVotingSettings from '@/components/ProjectVotingSettings.vue'
 import WeightsEditor from '@/components/WeightsEditor.vue'
 import { formatDateTime } from '@/lib/format'
 
@@ -212,6 +213,7 @@ onMounted(load)
       </form>
     </section>
 
+    <ProjectVotingSettings v-if="canAdmin" :project="project" @saved="project = $event" />
     <WeightsEditor v-if="canAdmin" :project-slug="slug" />
 
     <section v-if="canAdmin" class="card">

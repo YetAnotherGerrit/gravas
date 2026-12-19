@@ -27,7 +27,6 @@ const base = computed(() => `/projects/${props.slug}/boards`)
 const form = reactive({
   name: '',
   coverage_k: '3',
-  revote_after_days: '',
   algorithm: 'elo' as Algorithm,
   decay_half_life_days: '',
   visibility: 'voters' as Board['visibility'],
@@ -51,7 +50,6 @@ async function load() {
       Object.assign(form, {
         name: board.name,
         coverage_k: String(board.coverage_k),
-        revote_after_days: board.revote_after_days ? String(board.revote_after_days) : '',
         algorithm: board.algorithm as Algorithm,
         decay_half_life_days: board.decay_half_life_days ? String(board.decay_half_life_days) : '',
         visibility: board.visibility,
@@ -161,13 +159,6 @@ onMounted(async () => {
         :help="t('board.coverageHelp')"
         :errors="errors.coverage_k"
         required
-      />
-      <FormField
-        v-model="form.revote_after_days"
-        type="number"
-        :label="t('board.revoteAfter')"
-        :help="t('board.revoteAfterHelp')"
-        :errors="errors.revote_after_days"
       />
     </section>
 

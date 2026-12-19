@@ -27,7 +27,7 @@ class VoteRecorder
   def skip!
     data = verified!
     low, high = Vote.ordered_pair(data.left_id, data.right_id)
-    Skip.upsert({ board_id: @board.id, voter_id: @user.id, issue_low_id: low, issue_high_id: high,
+    Skip.upsert({ project_id: @board.project_id, voter_id: @user.id, issue_low_id: low, issue_high_id: high,
                   created_at: Time.current }, unique_by: :index_skips_unique_pair)
   end
 

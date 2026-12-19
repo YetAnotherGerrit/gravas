@@ -75,7 +75,7 @@ RSpec.describe "Voting API" do
 
   it "supersedes the earlier vote when the same pair is voted again" do
     login_github(forge)
-    board.update!(revote_after_days: 1)
+    project.update!(revote_after_days: 1)
     get base
     pair = [ json["matchup"]["left"]["id"], json["matchup"]["right"]["id"] ]
     post "#{base}/vote", params: { token: json["matchup"]["token"], choice: "left" }
@@ -102,7 +102,21 @@ RSpec.describe "Voting API" do
     post "#{base}/skip", params: { token: json["matchup"]["token"] }
     expect(response).to have_http_status(:ok)
     expect(Vote.count).to eq(0)
-    expect(Skip.sole).to have_attributes(voter: user, board:)
+    expect(Skip.sole).to have_attributes(voter: user, project:)
+  end
+
+  it "hides a pair skipped on one board on the other boards of the project" do
+    login_github(forge)
+    other = create(:board, project:, coverage_k: 1)
+    BoardMaterializer.new(other).call
+    get base
+    skipped = [ json["matchup"]["left"]["id"], json["matchup"]["right"]["id"] ].sort
+    post "#{base}/skip", params: { token: json["matchup"]["token"] }
+    5.times do
+      get "/api/v1/projects/#{project.slug}/boards/#{other.id}/matchup"
+      pair = [ json["matchup"]["left"]["id"], json["matchup"]["right"]["id"] ].sort
+      expect(pair).not_to eq(skipped)
+    end
   end
 
   it "rejects votes for issues that left the board" do

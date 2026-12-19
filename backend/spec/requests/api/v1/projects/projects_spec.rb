@@ -30,6 +30,16 @@ RSpec.describe "Projects API" do
       expect(json.dig("error", "fields")).to have_key("slug")
     end
 
+    it "stores the project's revote interval" do
+      user = login_github(forge)
+      project = create(:project)
+      project.memberships.create!(user:, role: "admin")
+      patch "/api/v1/projects/#{project.slug}", params: { project: { revote_after_days: "30" } }
+      expect(json["project"]).to include("revote_after_days" => 30)
+      patch "/api/v1/projects/#{project.slug}", params: { project: { revote_after_days: "0" } }
+      expect(json.dig("error", "fields")).to have_key("revote_after_days")
+    end
+
     it "lets only project admins change or delete it" do
       project = create(:project)
       login_github(forge)
