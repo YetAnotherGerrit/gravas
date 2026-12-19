@@ -83,7 +83,7 @@ module Api
         end
 
         def board_params
-          permitted = params.require(:board).permit(:name, :prompt, :criterion_key, :coverage_k, :visibility,
+          permitted = params.require(:board).permit(:name, :coverage_k, :visibility,
             :revote_after_days, :decay_half_life_days, :algorithm)
           if params[:board].key?(:algo_params)
             permitted[:algo_params] = params[:board].fetch(:algo_params, {})

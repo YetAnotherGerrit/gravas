@@ -1,5 +1,6 @@
-# A ranking of a project's issues: a filter selects the issues, a criterion
-# ("prompt") is what voters compare them on.
+# A ranking of a project's issues: a filter selects the issues. Voters always
+# answer the same question ("Which of these should we tackle first?"), so all
+# boards of a project share one pool of votes.
 class Board < ApplicationRecord
   VISIBILITIES = %w[public voters admins].freeze
   RANKING_FIELDS = %w[algorithm algo_params decay_half_life_days].freeze
@@ -12,11 +13,7 @@ class Board < ApplicationRecord
   has_many :skips, dependent: :delete_all
   has_many :rating_snapshots, dependent: :delete_all
 
-  normalizes :criterion_key, with: ->(k) { k.to_s.strip.downcase }
-
   validates :name, presence: true, length: { maximum: 100 }
-  validates :prompt, presence: true, length: { maximum: 500 }
-  validates :criterion_key, presence: true, length: { maximum: 60 }, format: { with: /\A[a-z0-9]+(?:[-_][a-z0-9]+)*\z/ }
   validates :algorithm, inclusion: { in: Ranking::ALGORITHMS.keys }
   validates :visibility, inclusion: { in: VISIBILITIES }
   validates :coverage_k, numericality: { only_integer: true, in: 1..20 }
@@ -26,7 +23,6 @@ class Board < ApplicationRecord
   validate :algo_params_are_valid
 
   before_validation :normalize_filter
-  before_validation { self.criterion_key = name.to_s.parameterize(separator: "_").first(60) if criterion_key.blank? }
   before_validation { self.algo_params = algo_params.to_h.slice(*Ranking::ALGORITHMS.fetch(algorithm, {}).keys) }
   before_destroy { update_columns(live_snapshot_id: nil) }
 
@@ -74,14 +70,14 @@ class Board < ApplicationRecord
     BoardFilter.new(filter, project:)
   end
 
-  # Votes are shared by all boards of the project with the same criterion.
+  # Votes are shared by all boards of the project.
   def votes
-    Vote.where(project_id:, criterion_key:)
+    Vote.where(project_id:)
   end
 
   # Boards sharing this board's votes (including itself).
   def sibling_ids
-    Board.where(project_id:, criterion_key:).pluck(:id)
+    Board.where(project_id:).pluck(:id)
   end
 
   # How long a decided (or skipped) pair stays out of a voter's queue; nil

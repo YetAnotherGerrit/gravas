@@ -264,11 +264,6 @@
     "settings": "Board settings",
     "newTitle": "New board",
     "name": "Name",
-    "prompt": "Question for voters",
-    "promptHelp": "Shown above every matchup, e.g. “Which of these should we fix first?”",
-    "promptDefault": "Which of these should we tackle first?",
-    "criterion": "Criterion key",
-    "criterionHelp": "Boards of this project with the same key share their votes. Leave empty to derive it from the name.",
     "save": "Save board",
     "create": "Create board",
     "delete": "Delete board",
@@ -320,7 +315,8 @@
       "public": "Everyone, also without login",
       "voters": "Everyone who can vote on this board",
       "admins": "Project admins only"
-    }
+    },
+    "nameHelp": "For example “Bugs” or “Next release”. All boards of a project share the votes."
   },
   "issue": {
     "openOnForge": "Open on {forge}",
@@ -346,7 +342,8 @@
     "noDescription": "No description.",
     "showMore": "Show more",
     "showLess": "Show less",
-    "confidence": "board confidence {percent}%"
+    "confidence": "board confidence {percent}%",
+    "question": "Which of these should we tackle first?"
   },
   "ranking": {
     "title": "Ranking",

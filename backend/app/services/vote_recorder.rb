@@ -49,7 +49,7 @@ class VoteRecorder
         now = Time.current
         @board.votes.active.where(voter_id: @user.id, issue_low_id: low, issue_high_id: high)
           .update_all(superseded_at: now)
-        Vote.create!(project_id: @board.project_id, criterion_key: @board.criterion_key, issue_low_id: low,
+        Vote.create!(project_id: @board.project_id, issue_low_id: low,
           issue_high_id: high, outcome:, voter: @user, origin_board: @board, matchup_nonce: data.nonce, created_at: now)
       end
     rescue ActiveRecord::RecordNotUnique

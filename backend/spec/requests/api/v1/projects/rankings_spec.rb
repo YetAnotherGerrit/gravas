@@ -16,7 +16,7 @@ RSpec.describe "Rankings, visibility and weights API" do
     project.repositories << repository
     BoardMaterializer.new(board).call
     a, b = issues
-    Vote.create!(project:, criterion_key: board.criterion_key, issue_low_id: a.id, issue_high_id: b.id,
+    Vote.create!(project:, issue_low_id: a.id, issue_high_id: b.id,
       outcome: "high", voter: create(:user), matchup_nonce: "n", created_at: Time.current)
     RecomputeBoardJob.perform_now(board.id)
   end

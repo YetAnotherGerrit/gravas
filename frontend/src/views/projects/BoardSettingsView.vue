@@ -26,8 +26,6 @@ const editing = computed(() => props.boardId !== undefined)
 const base = computed(() => `/projects/${props.slug}/boards`)
 const form = reactive({
   name: '',
-  prompt: t('board.promptDefault'),
-  criterion_key: '',
   coverage_k: '3',
   revote_after_days: '',
   algorithm: 'elo' as Algorithm,
@@ -52,8 +50,6 @@ async function load() {
       const { board } = await api.get<{ board: Board }>(`${base.value}/${props.boardId}`)
       Object.assign(form, {
         name: board.name,
-        prompt: board.prompt,
-        criterion_key: board.criterion_key,
         coverage_k: String(board.coverage_k),
         revote_after_days: board.revote_after_days ? String(board.revote_after_days) : '',
         algorithm: board.algorithm as Algorithm,
@@ -147,19 +143,12 @@ onMounted(async () => {
 
   <form v-if="loaded && facets" novalidate @submit.prevent="save">
     <section class="card">
-      <FormField v-model="form.name" :label="t('board.name')" :errors="errors.name" required />
       <FormField
-        v-model="form.prompt"
-        :label="t('board.prompt')"
-        :help="t('board.promptHelp')"
-        :errors="errors.prompt"
+        v-model="form.name"
+        :label="t('board.name')"
+        :help="t('board.nameHelp')"
+        :errors="errors.name"
         required
-      />
-      <FormField
-        v-model="form.criterion_key"
-        :label="t('board.criterion')"
-        :help="t('board.criterionHelp')"
-        :errors="errors.criterion_key"
       />
     </section>
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230007) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230008) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,8 +50,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230007) do
   create_table "boards", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.string "name", null: false
-    t.string "criterion_key", null: false
-    t.text "prompt", null: false
     t.jsonb "filter", default: {}, null: false
     t.string "algorithm", default: "elo", null: false
     t.jsonb "algo_params", default: {}, null: false
@@ -67,7 +65,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230007) do
     t.datetime "updated_at", null: false
     t.bigint "live_snapshot_id"
     t.datetime "recompute_requested_at"
-    t.index ["project_id", "criterion_key"], name: "index_boards_on_project_id_and_criterion_key"
     t.index ["project_id"], name: "index_boards_on_project_id"
   end
 
@@ -423,7 +420,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230007) do
 
   create_table "votes", force: :cascade do |t|
     t.bigint "project_id", null: false
-    t.string "criterion_key", null: false
     t.bigint "issue_low_id", null: false
     t.bigint "issue_high_id", null: false
     t.string "outcome", null: false
@@ -437,8 +433,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230007) do
     t.index ["issue_high_id"], name: "index_votes_on_issue_high_id"
     t.index ["issue_low_id"], name: "index_votes_on_issue_low_id"
     t.index ["matchup_nonce"], name: "index_votes_on_matchup_nonce", unique: true
-    t.index ["project_id", "criterion_key", "created_at"], name: "index_votes_active_by_criterion", where: "((superseded_at IS NULL) AND (voided_at IS NULL))"
-    t.index ["project_id", "criterion_key", "voter_id", "issue_low_id", "issue_high_id"], name: "index_votes_active_pair", unique: true, where: "((superseded_at IS NULL) AND (voided_at IS NULL))"
+    t.index ["project_id", "created_at"], name: "index_votes_active_by_project", where: "((superseded_at IS NULL) AND (voided_at IS NULL))"
+    t.index ["project_id", "voter_id", "issue_low_id", "issue_high_id"], name: "index_votes_active_pair", unique: true, where: "((superseded_at IS NULL) AND (voided_at IS NULL))"
     t.index ["voter_id", "created_at"], name: "index_votes_on_voter_id_and_created_at"
     t.check_constraint "issue_low_id < issue_high_id", name: "votes_pair_ordered"
     t.check_constraint "outcome::text = ANY (ARRAY['low'::character varying, 'high'::character varying, 'tie'::character varying]::text[])", name: "votes_outcome_valid"

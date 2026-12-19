@@ -118,10 +118,10 @@ RSpec.describe "Projects API" do
 
     it "creates a board, materializes it and lists its issues" do
       post "/api/v1/projects/#{project.slug}/boards", params: {
-        board: { name: "Bugs", prompt: "Which bug hurts more?", filter: { labels: { include: [ "bug" ] } } }
+        board: { name: "Bugs", filter: { labels: { include: [ "bug" ] } } }
       }
       expect(response).to have_http_status(:created)
-      expect(json["board"]).to include("criterion_key" => "bugs", "issues_count" => 1)
+      expect(json["board"]).to include("name" => "Bugs", "issues_count" => 1)
 
       get "/api/v1/projects/#{project.slug}/boards/#{json.dig('board', 'id')}/issues"
       expect(json["issues"].map { it["id"] }).to eq([ bug.id ])
@@ -173,7 +173,7 @@ RSpec.describe "Projects API" do
     end
 
     it "rejects invalid filters" do
-      post "/api/v1/projects/#{project.slug}/boards", params: { board: { name: "X", prompt: "?", filter: { states: [ "merged" ] } } }
+      post "/api/v1/projects/#{project.slug}/boards", params: { board: { name: "X", filter: { states: [ "merged" ] } } }
       expect(json.dig("error", "fields")).to have_key("filter")
     end
   end

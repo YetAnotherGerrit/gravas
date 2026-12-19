@@ -106,7 +106,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   <p class="visually-hidden" aria-live="polite">{{ announcement }}</p>
 
   <template v-if="board && state">
-    <h1 ref="heading" tabindex="-1" class="prompt">{{ board.prompt }}</h1>
+    <h1 ref="heading" tabindex="-1" class="prompt">{{ t('vote.question') }}</h1>
 
     <div v-if="progress" class="progress">
       <label for="vote-progress">

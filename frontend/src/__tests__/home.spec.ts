@@ -22,7 +22,6 @@ function board(id: number, name: string, status: string, project = { slug: 'core
   return {
     id,
     name,
-    prompt: `Question ${id}`,
     issues_count: 4,
     can_vote: true,
     status,

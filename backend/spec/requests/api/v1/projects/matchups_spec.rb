@@ -33,7 +33,7 @@ RSpec.describe "Voting API" do
     vote = Vote.sole
     winner = vote.outcome == "low" ? vote.issue_low_id : vote.issue_high_id
     expect(winner).to eq(matchup["left"]["id"])
-    expect(vote).to have_attributes(voter: user, origin_board: board, criterion_key: board.criterion_key)
+    expect(vote).to have_attributes(voter: user, origin_board: board, project:)
 
     post "#{base}/vote", params: { token: json["matchup"]["token"], choice: "tie" }
     expect(Vote.last.outcome).to eq("tie")

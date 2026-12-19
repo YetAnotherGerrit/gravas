@@ -1,4 +1,4 @@
-# One voter's comparison of two issues on a (project, criterion). A new vote on
+# One voter's comparison of two issues in a project. A new vote on
 # the same pair supersedes the earlier one; voided votes stay for the audit.
 class Vote < ApplicationRecord
   OUTCOMES = %w[low high tie].freeze
@@ -10,7 +10,7 @@ class Vote < ApplicationRecord
   belongs_to :origin_board, class_name: "Board", optional: true
 
   validates :outcome, inclusion: { in: OUTCOMES }
-  validates :criterion_key, :matchup_nonce, presence: true
+  validates :matchup_nonce, presence: true
 
   scope :active, -> { where(superseded_at: nil, voided_at: nil) }
 

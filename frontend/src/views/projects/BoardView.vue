@@ -88,7 +88,7 @@ onMounted(load)
         }}</RouterLink>
       </div>
     </div>
-    <p class="lead">{{ board.prompt }}</p>
+    <p class="lead">{{ t('vote.question') }}</p>
 
     <section class="card" aria-labelledby="issues-heading">
       <h2 id="issues-heading">

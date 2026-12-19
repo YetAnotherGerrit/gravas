@@ -124,8 +124,6 @@ export interface BoardFilter {
 export interface Board {
   id: number
   name: string
-  prompt: string
-  criterion_key: string
   filter: BoardFilter
   algorithm: string
   coverage_k: number

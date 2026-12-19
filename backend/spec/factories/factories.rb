@@ -55,7 +55,6 @@ FactoryBot.define do
   factory :board do
     project
     sequence(:name) { |n| "Board #{n}" }
-    prompt { "Which should we tackle first?" }
   end
 
   factory :identity do

@@ -14,7 +14,6 @@ const session = sessionResponse({ user: makeUser(), forges: [github] })
 const board = {
   id: 4,
   name: 'Bugs',
-  prompt: 'Which should we fix first?',
   can_vote: true,
   revote_after_days: null,
 }
@@ -81,7 +80,7 @@ describe('vote screen', () => {
       },
     })
     const wrapper = await mountApp(`${base}/vote`)
-    expect(wrapper.text()).toContain('Which should we fix first?')
+    expect(wrapper.text()).toContain('Which of these should we tackle first?')
     expect(wrapper.get('[data-testid=left]').text()).toContain('Issue 1')
     expect(wrapper.get('[data-testid=left]').html()).toContain('<p>Body 1</p>')
 

@@ -51,7 +51,7 @@ module ApiJson
   end
 
   def board_json(board)
-    { id: board.id, name: board.name, prompt: board.prompt, criterion_key: board.criterion_key, filter: board.filter,
+    { id: board.id, name: board.name, filter: board.filter,
       algorithm: board.algorithm, coverage_k: board.coverage_k, visibility: board.visibility,
       issues_count: board.issues_count, materialized_at: board.materialized_at, exclusions_count: board.exclusions.size,
       updated_at: board.updated_at, revote_after_days: board.revote_after_days,

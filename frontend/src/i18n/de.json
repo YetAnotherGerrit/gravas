@@ -264,11 +264,6 @@
     "settings": "Board-Einstellungen",
     "newTitle": "Neues Board",
     "name": "Name",
-    "prompt": "Frage an die Abstimmenden",
-    "promptHelp": "Steht über jedem Duell, z. B. „Welches davon sollten wir zuerst beheben?“",
-    "promptDefault": "Welches davon sollten wir zuerst angehen?",
-    "criterion": "Kriteriums-Schlüssel",
-    "criterionHelp": "Boards dieses Projekts mit demselben Schlüssel teilen ihre Stimmen. Leer lassen, um ihn aus dem Namen abzuleiten.",
     "save": "Board speichern",
     "create": "Board anlegen",
     "delete": "Board löschen",
@@ -320,7 +315,8 @@
       "public": "Alle, auch ohne Login",
       "voters": "Alle, die auf diesem Board abstimmen können",
       "admins": "Nur Projekt-Admins"
-    }
+    },
+    "nameHelp": "Zum Beispiel „Bugs“ oder „Nächstes Release“. Alle Boards eines Projekts teilen sich die Stimmen."
   },
   "issue": {
     "openOnForge": "Auf {forge} öffnen",
@@ -346,7 +342,8 @@
     "noDescription": "Keine Beschreibung.",
     "showMore": "Mehr anzeigen",
     "showLess": "Weniger anzeigen",
-    "confidence": "Konfidenz des Boards {percent} %"
+    "confidence": "Konfidenz des Boards {percent} %",
+    "question": "Welches davon sollten wir zuerst angehen?"
   },
   "ranking": {
     "title": "Rangliste",

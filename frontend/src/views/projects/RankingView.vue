@@ -64,7 +64,7 @@ onMounted(load)
       <div>
         <p class="muted project">{{ data.project.name }}</p>
         <h1>{{ t('ranking.heading', { board: data.board.name }) }}</h1>
-        <p class="lead">{{ data.board.prompt }}</p>
+        <p class="lead">{{ t('vote.question') }}</p>
       </div>
       <RouterLink
         v-if="data.board.can_vote"

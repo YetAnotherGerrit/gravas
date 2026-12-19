@@ -161,7 +161,10 @@ again, until the board's "ask again after" period (if set) has passed; a new
 vote on the same pair then replaces the old one. A voter is done once every
 issue has been compared "comparisons per issue" times (default 3).
 
-Boards of a project that share a criterion key share their votes.
+Voters always answer the same question, "Which of these should we tackle
+first?", in their own language. All boards of a project share their votes: a
+comparison made on one board counts on every board of the project that
+contains both issues.
 
 ### Rankings
 

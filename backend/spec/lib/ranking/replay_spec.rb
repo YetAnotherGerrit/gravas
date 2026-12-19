@@ -22,7 +22,7 @@ RSpec.describe "Ranking replay and snapshots" do
   def vote!(winner, loser, voter: alice, at: Time.current, outcome: nil)
     low, high = Vote.ordered_pair(winner.id, loser.id)
     outcome ||= winner.id == low ? "low" : "high"
-    Vote.create!(project:, criterion_key: board.criterion_key, issue_low_id: low, issue_high_id: high, outcome:,
+    Vote.create!(project:, issue_low_id: low, issue_high_id: high, outcome:,
       voter:, matchup_nonce: SecureRandom.hex, created_at: at)
   end
 
@@ -104,8 +104,8 @@ RSpec.describe "Ranking replay and snapshots" do
       expect(board.live_snapshot.votes_count).to eq(1)
     end
 
-    it "are triggered by votes for every board sharing the criterion" do
-      twin = create(:board, project:, criterion_key: board.criterion_key)
+    it "are triggered by votes for every board of the project" do
+      twin = create(:board, project:)
       Board.update_all(recompute_requested_at: nil)
       clear_enqueued_jobs
       get_token = Matchmaking::Matchmaker.new(board, alice).call.pair

@@ -1,6 +1,6 @@
 module Ranking
   # Recomputes a board's ranking from the vote log: active votes of the
-  # board's criterion between issues currently on the board, in time order,
+  # project between issues currently on the board, in time order,
   # each weighted by the voter's weight and the board's decay. Deterministic:
   # the same votes, weights, config and time give the same result.
   class Replay

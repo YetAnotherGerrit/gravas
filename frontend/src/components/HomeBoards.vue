@@ -73,7 +73,6 @@ onMounted(async () => {
                 board.name
               }}</RouterLink>
             </component>
-            <p class="prompt">{{ board.prompt }}</p>
             <p class="muted small">
               {{ t('home.issues', { count: board.issues_count }) }}
               <template v-if="board.status && board.progress">
@@ -145,9 +144,6 @@ onMounted(async () => {
 .board-name {
   margin: 0;
   font-size: var(--font-size-md);
-}
-.prompt {
-  margin: var(--space-1) 0;
 }
 .small {
   margin: 0;

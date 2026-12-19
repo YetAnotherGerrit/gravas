@@ -17,7 +17,7 @@ RSpec.describe Matchmaking::Matchmaker do
 
   def vote!(a, b, outcome: "low", at: Time.current, voter: user, superseded: false)
     low, high = Vote.ordered_pair(a.id, b.id)
-    Vote.create!(project:, criterion_key: board.criterion_key, issue_low_id: low, issue_high_id: high, outcome:,
+    Vote.create!(project:, issue_low_id: low, issue_high_id: high, outcome:,
       voter:, matchup_nonce: SecureRandom.hex, created_at: at, superseded_at: (at if superseded))
   end
 

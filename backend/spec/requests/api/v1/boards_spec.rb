@@ -36,7 +36,7 @@ RSpec.describe "Boards across projects" do
     empty = board_with(create(:repository), name: "Empty", issues: 1)
 
     a, b = started.issues.order(:id).first(2)
-    Vote.create!(project: started.project, criterion_key: started.criterion_key, issue_low_id: a.id,
+    Vote.create!(project: started.project, issue_low_id: a.id,
       issue_high_id: b.id, outcome: "tie", voter: user, matchup_nonce: "n1", created_at: Time.current)
 
     get "/api/v1/boards"
