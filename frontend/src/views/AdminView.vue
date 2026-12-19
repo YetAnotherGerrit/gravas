@@ -11,6 +11,7 @@ const { t } = useI18n()
     <RouterLink :to="{ name: 'admin-users' }">{{ t('admin.users') }}</RouterLink>
     <RouterLink :to="{ name: 'admin-forges' }">{{ t('admin.forges') }}</RouterLink>
     <RouterLink :to="{ name: 'admin-audit' }">{{ t('admin.audit') }}</RouterLink>
+    <RouterLink :to="{ name: 'admin-status' }">{{ t('admin.status') }}</RouterLink>
   </nav>
   <RouterView />
 </template>

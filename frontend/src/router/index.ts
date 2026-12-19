@@ -91,6 +91,11 @@ export function createAppRouter() {
             name: 'admin-audit',
             component: () => import('@/views/admin/AdminAudit.vue'),
           },
+          {
+            path: 'status',
+            name: 'admin-status',
+            component: () => import('@/views/admin/AdminStatus.vue'),
+          },
         ],
       },
       {

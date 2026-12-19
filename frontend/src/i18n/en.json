@@ -22,18 +22,6 @@
   "home": {
     "title": "Welcome to Gravas",
     "intro": "Gravas helps maintainers prioritize issues by asking the people who matter a simple question: which of these two should we tackle first?",
-    "status": {
-      "in_progress": "{percent}% done",
-      "not_started": "Not started",
-      "done": "Done",
-      "empty": "Not enough issues yet"
-    },
-    "version": "Version",
-    "database": "Database",
-    "ok": "OK",
-    "unavailable": "Unavailable",
-    "loading": "Checking…",
-    "error": "The server could not be reached.",
     "boardsTitle": "Your boards",
     "boardsIntro": "Compare issues on these boards to help decide what comes first.",
     "noBoards": "There are no boards yet.",
@@ -42,7 +30,13 @@
     "issues": "{count} issues",
     "vote": "Vote",
     "continue": "Continue voting",
-    "view": "View board"
+    "view": "View board",
+    "status": {
+      "in_progress": "{percent}% done",
+      "not_started": "Not started",
+      "done": "Done",
+      "empty": "Not enough issues yet"
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -181,7 +175,16 @@
     "actor": "By",
     "details": "Details",
     "loadMore": "Load older entries",
-    "system": "system"
+    "system": "system",
+    "status": "Status",
+    "statusTitle": "Instance status",
+    "version": "Version",
+    "database": "Database",
+    "ok": "OK",
+    "unavailable": "Unavailable",
+    "statusLoading": "Checking…",
+    "statusError": "The server could not be reached.",
+    "refresh": "Check again"
   },
   "projects": {
     "title": "Projects",

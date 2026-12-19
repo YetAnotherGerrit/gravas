@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 describe('App', () => {
-  it('renders the shell and instance status', async () => {
+  it('renders the shell without instance status', async () => {
     const fetchMock = mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, sessionResponse()],
@@ -18,18 +18,27 @@ describe('App', () => {
     const wrapper = await mountApp('/')
 
     expect(wrapper.find('h1').text()).toBe('Welcome to Gravas')
-    expect(wrapper.get('[data-testid=version]').text()).toBe('1.2.3')
-    expect(wrapper.get('[data-testid=database]').text()).toBe('OK')
+    expect(wrapper.find('[data-testid=version]').exists()).toBe(false)
     expect(wrapper.get('footer a').attributes('href')).toBe('https://example.org/src')
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/meta', expect.anything())
+  })
+
+  it('shows the instance status in the admin section', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ user: makeUser({ instance_admin: true }) })],
+    })
+    const wrapper = await mountApp('/admin/status')
+    expect(wrapper.get('[data-testid=version]').text()).toBe('1.2.3')
+    expect(wrapper.get('[data-testid=database]').text()).toBe('OK')
   })
 
   it('shows a degraded database from a 503 response', async () => {
     mockApi({
       'GET /meta': [503, { ...meta, database: 'unavailable' }],
-      'GET /session': [200, sessionResponse()],
+      'GET /session': [200, sessionResponse({ user: makeUser({ instance_admin: true }) })],
     })
-    const wrapper = await mountApp('/')
+    const wrapper = await mountApp('/admin/status')
     expect(wrapper.get('[data-testid=database]').text()).toBe('Unavailable')
   })
 
