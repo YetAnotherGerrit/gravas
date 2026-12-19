@@ -23,6 +23,7 @@ const project = {
   boards_count: 0,
   can_admin: true,
   revote_after_days: null,
+  voter_policy: { mode: 'logged_in', min_account_age_days: null },
   created_at: '',
   boards: [],
 }
@@ -157,7 +158,7 @@ describe('project page', () => {
     }
   }
 
-  it('saves the "ask again after" interval for all boards', async () => {
+  it('saves the voter rules and the "ask again after" interval', async () => {
     let patched: unknown
     mockApi(
       projectRoutes({
@@ -170,11 +171,59 @@ describe('project page', () => {
     )
     const wrapper = await mountApp('/projects/core')
     const section = wrapper.get('[aria-labelledby=voting-settings-heading]')
-    await section.get('input').setValue('30')
+    const field = (label: string) => {
+      const el = section.findAll('label').find((l) => l.text().startsWith(label))!
+      return section.get(`#${el.attributes('for')}`)
+    }
+    await section.get('input[value=members]').setValue(true)
+    await field('Minimum forge account age').setValue('90')
+    await field('Ask again after').setValue('30')
     await section.get('form').trigger('submit')
     await flushPromises()
-    expect(patched).toEqual({ project: { revote_after_days: 30 } })
+    expect(patched).toEqual({
+      project: {
+        revote_after_days: 30,
+        voter_policy: { mode: 'members', min_account_age_days: 90 },
+      },
+    })
     expect(section.text()).toContain('Saved.')
+  })
+
+  it('manages the invite list when voting is by invitation', async () => {
+    const invites = [{ id: 1, handle: 'github.com:ada' }]
+    let posted: unknown
+    mockApi(
+      projectRoutes({
+        'GET /projects/core': [
+          200,
+          {
+            project: { ...project, voter_policy: { mode: 'invited', min_account_age_days: null } },
+          },
+        ] as [number, unknown],
+        'GET /projects/core/weights': [200, { role_weights: {}, voters: [] }] as [number, unknown],
+        'GET /projects/core/invites': [200, { invites }] as [number, unknown],
+        'POST /projects/core/invites': (init: RequestInit | undefined) => {
+          posted = JSON.parse(String(init?.body))
+          return [201, { invites: [...invites, { id: 2, handle: 'github.com:grace' }] }]
+        },
+        'DELETE /projects/core/invites/1': () => [
+          200,
+          { invites: [{ id: 2, handle: 'github.com:grace' }] },
+        ],
+      }),
+    )
+    const wrapper = await mountApp('/projects/core')
+    const list = () => wrapper.get('[data-testid=invites]')
+    expect(list().text()).toContain('github.com:ada')
+    const form = wrapper.get('form.add-invite')
+    await form.get('input').setValue('github.com:grace')
+    await form.trigger('submit')
+    await flushPromises()
+    expect(posted).toEqual({ handle: 'github.com:grace' })
+    expect(list().text()).toContain('github.com:grace')
+    await list().get('button').trigger('click')
+    await flushPromises()
+    expect(list().text()).not.toContain('github.com:ada')
   })
 
   it('adds a repository from the picker', async () => {

@@ -32,6 +32,10 @@ module Api
 
       def update
         if @project.update(project_params.except(:slug))
+          if @project.saved_change_to_voter_policy?
+            audit!("project.voter_policy", subject: @project, voter_policy: @project.voter_policy)
+            Board.request_recompute(@project.board_ids, wait: 0)
+          end
           render json: { project: project_json(@project, detail: true) }
         else
           render_validation_errors(@project)
@@ -47,7 +51,8 @@ module Api
       private
 
       def project_params
-        params.require(:project).permit(:name, :slug, :description, :revote_after_days)
+        params.require(:project).permit(:name, :slug, :description, :revote_after_days,
+          voter_policy: %i[mode min_account_age_days])
       end
     end
   end

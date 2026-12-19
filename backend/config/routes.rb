@@ -45,10 +45,16 @@ Rails.application.routes.draw do
           resource :facets, only: :show
           resource :weights, only: %i[show update] do
             put "voters/:user_id", action: :override, as: :override
+            post "voters/:user_id/void", action: :void, as: :void
+            post "voters/:user_id/restore", action: :restore, as: :restore
           end
+          resources :invites, only: %i[index create destroy]
           resources :boards, only: %i[index show create update destroy] do
             post :preview, on: :collection
             get :issues, on: :member
+            get :versions, on: :member
+            post "versions/:number/revert", on: :member, action: :revert, as: :revert
+            post :ranking_preview, on: :member
             resources :exclusions, only: %i[create destroy], param: :issue_id
             resource :ranking, only: :show
             resource :matchup, only: :show do

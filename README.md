@@ -11,11 +11,10 @@ Each ranking is a deterministic replay of an immutable vote log, so you can
 change the algorithm, vote weights or decay afterwards and every ranking
 follows.
 
-> **Status:** early development. Milestones 1–5 are done: skeleton; login,
+> **Status:** early development. Milestones 1–6 are done: skeleton; login,
 > forges, setup wizard and instance admin; projects, repository sync and boards
-> with filters; voting; rankings with weights and visibility rules. Admin tools
-> (config preview and history, audit and voiding votes, voter policies) come
-> next.
+> with filters; voting; rankings with weights and visibility rules; admin tools
+> (ranking preview and settings history, voter rules, audit and voiding votes).
 
 ## Repository layout
 
@@ -167,6 +166,13 @@ project that contains both issues. A decided or skipped pair is not shown to
 the same voter again, unless the project sets "ask again after (days)"; once
 that has passed, a new vote on the pair replaces the old one.
 
+**Who can vote** is set per project: everyone who is logged in (default),
+project members (Triage/Reporter access or higher on one of the project's
+repositories), or invited people only (by forge handle, e.g.
+`github.com:octocat`). A minimum forge account age can be added to any of
+these. Project admins can always vote. Votes of people who stop meeting the
+rules no longer count; they count again if the rules are relaxed.
+
 ### Rankings
 
 Rankings are recomputed from the full vote log about 30 seconds after new
@@ -182,10 +188,20 @@ All four report scores on the same Elo-like scale (1500 = average) with an
 uncertainty, and the board's confidence (how settled the ranking is) is shown
 to voters. An optional **half-life** makes older votes count less.
 
+**Ranking preview and history:** before saving changes to a board's filter,
+algorithm, parameters or half-life, admins can preview how the ranking would
+change. Every saved change of a board's settings is kept as a version, and an
+older version can be restored.
+
 **Vote weights:** project admins set a weight per forge role (admin, maintain,
 write, triage, read, no access) and can override it per voter (0 ignores a
 voter). Gravas reads each user's permission on the project's repositories from
 the forge after login, when a repository is added, and every 6 hours.
+
+**Audit:** the voter list shows each voter's activity (votes in the last 24
+hours, the busiest hour of the last 7 days) and flags unusually fast voting
+(120 or more votes in an hour). Admins can void a voter's votes with a reason
+and restore them later; both are recorded in the audit log.
 
 **Visibility:** a board with issues from a private repository is only shown to
 project admins and to users with at least read access to that repository on

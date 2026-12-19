@@ -85,8 +85,50 @@ export interface Project {
   boards_count: number
   can_admin: boolean
   revote_after_days: number | null
+  voter_policy: VoterPolicy
   created_at: string
   boards?: Board[]
+}
+
+export type VoterMode = 'logged_in' | 'members' | 'invited'
+export type VoteBlockedReason =
+  'login_required' | 'not_visible' | 'not_member' | 'not_invited' | 'account_too_new'
+
+export interface VoterPolicy {
+  mode: VoterMode
+  min_account_age_days: number | null
+}
+
+export interface Invite {
+  id: number
+  handle: string
+}
+
+export interface BoardVersion {
+  number: number
+  config: Record<string, unknown>
+  changed_keys: string[]
+  reverted_from: number | null
+  created_at: string
+  created_by: string | null
+}
+
+export interface RankingChange {
+  issue_id: number
+  from: number | null
+  to: number | null
+  delta: number | null
+  issue: Issue
+}
+
+export interface RankingPreview {
+  current_count: number
+  proposed_count: number
+  moved_count: number
+  added_count: number
+  removed_count: number
+  top10_kept: number
+  changes: RankingChange[]
 }
 
 export interface Repository {
@@ -137,6 +179,7 @@ export interface Board {
   algo_params: Record<string, number>
   ranking_public: boolean
   can_vote: boolean
+  vote_blocked_reason: VoteBlockedReason | null
   can_view_ranking: boolean
 }
 
@@ -177,6 +220,13 @@ export interface Voter {
   votes: number
   override: number | null
   weight: number
+  eligible: boolean
+  blocked_reason: VoteBlockedReason | null
+  votes_24h: number
+  peak_hour: number
+  unusual: boolean
+  voided: number
+  last_vote_at: string | null
 }
 
 export interface Weights {

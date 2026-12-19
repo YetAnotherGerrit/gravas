@@ -248,7 +248,24 @@
     "voting": "Voting",
     "revoteAfter": "Ask again after (days)",
     "revoteAfterHelp": "After this many days, voters are asked again about pairs they already decided or skipped, on all boards of this project. Leave empty to never ask again.",
-    "votingSaved": "Saved."
+    "votingSaved": "Saved.",
+    "whoCanVote": "Who can vote",
+    "voterModes": {
+      "logged_in": "Everyone who is logged in",
+      "logged_inHelp": "Anyone who can see a board can vote on it.",
+      "members": "Project members",
+      "membersHelp": "People with Triage/Reporter access or higher on at least one repository of this project.",
+      "invited": "Invited people only",
+      "invitedHelp": "Only the people on the invite list below."
+    },
+    "minAccountAge": "Minimum forge account age (days)",
+    "minAccountAgeHelp": "Votes from accounts younger than this are not counted. Leave empty for no minimum.",
+    "votingRulesNote": "Project admins can always vote. When someone stops meeting these rules, their votes no longer count; they count again when the rules are relaxed.",
+    "invites": "Invited voters",
+    "invitesIntro": "Add people by their forge handle, e.g. github.com:octocat. They need not have logged in yet.",
+    "noInvites": "Nobody invited yet.",
+    "invite": "Invite",
+    "uninvite": "Remove"
   },
   "picker": {
     "forge": "Forge",
@@ -321,7 +338,35 @@
     "nameHelp": "For example “Bugs” or “Next release”. All boards of a project share the votes.",
     "decayHintNever": "Votes fade in this ranking, but voters are never asked to renew them, so the ranking gets less certain over time. Consider setting “Ask again after” on the project to about {days} days.",
     "decayHintLater": "Votes fade much faster ({days}-day half-life) than voters are asked to renew them (every {revote} days). Consider setting “Ask again after” on the project to about {days} days.",
-    "decayHintLink": "Project settings"
+    "decayHintLink": "Project settings",
+    "rankingPreview": {
+      "title": "Preview ranking changes",
+      "intro": "Shows how the ranking would change with the settings above, before you save them.",
+      "run": "Preview",
+      "summary": "{moved} issues move, {added} join, {removed} leave. {kept} of the top 10 stay in the top 10.",
+      "issue": "Issue",
+      "now": "Now",
+      "then": "With changes",
+      "unchanged": "The ranking would not change."
+    },
+    "history": {
+      "title": "Settings history",
+      "version": "Version {number}",
+      "current": "current",
+      "created": "Board created",
+      "revertedFrom": "Restored version {number}",
+      "revert": "Restore",
+      "revertConfirm": "Restore the settings of version {number}? This is saved as a new version.",
+      "keys": {
+        "name": "name",
+        "filter": "issues",
+        "coverage_k": "comparisons per issue",
+        "algorithm": "algorithm",
+        "algo_params": "algorithm parameters",
+        "decay_half_life_days": "half-life",
+        "visibility": "ranking visibility"
+      }
+    }
   },
   "issue": {
     "openOnForge": "Open on {forge}",
@@ -349,7 +394,14 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "confidence": "board confidence {percent}%",
-    "question": "Which of these should we tackle first?"
+    "question": "Which of these should we tackle first?",
+    "blocked": {
+      "login_required": "Log in to vote.",
+      "not_visible": "You cannot see this board.",
+      "not_member": "Only members of this project (Triage/Reporter or higher) can vote.",
+      "not_invited": "Voting in this project is by invitation only.",
+      "account_too_new": "Your forge account is too new to vote in this project."
+    }
   },
   "ranking": {
     "title": "Ranking",
@@ -416,6 +468,22 @@
       "triage": "Triage / Reporter",
       "read": "Read / Guest",
       "none": "No access"
+    },
+    "activity": "Activity",
+    "activityText": "{day} in 24 h · peak {peak}/h",
+    "unusual": "unusually fast",
+    "unusualHelp": "More than 120 votes within one hour in the last 7 days. Check whether these are real decisions.",
+    "voidedCount": "({count} voided)",
+    "actions": "Actions",
+    "void": "Void votes",
+    "restore": "Restore votes",
+    "voidPrompt": "Stop counting the {count} votes of {name}? Enter a reason (it is recorded in the audit log).",
+    "blocked": {
+      "not_member": "not a member",
+      "not_invited": "not invited",
+      "account_too_new": "account too new",
+      "login_required": "—",
+      "not_visible": "—"
     }
   }
 }

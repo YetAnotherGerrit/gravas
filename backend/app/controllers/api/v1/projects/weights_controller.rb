@@ -1,9 +1,10 @@
 module Api
   module V1
     module Projects
-      # Vote weights of a project: a weight per forge role, and per-user
-      # overrides for the people who voted. Applied retroactively: every
-      # change recomputes the project's rankings.
+      # Vote weights and voter audit of a project: a weight per forge role,
+      # per-user overrides, voting activity (with a flag for unusual speed),
+      # and voiding or restoring a person's votes. Applied retroactively:
+      # every change recomputes the project's rankings.
       class WeightsController < BaseController
         include ProjectScoped
 
@@ -44,6 +45,36 @@ module Api
           render json: weights_json
         end
 
+        # POST voters/:user_id/void { reason }: the person's active votes stop
+        # counting (kept for the audit; see restore).
+        def void
+          user = User.find(params[:user_id])
+          reason = params[:reason].to_s.strip.first(200).presence || "voided by project admin"
+          count = @project.votes.active.where(voter: user).update_all(voided_at: Time.current, void_reason: reason)
+          audit!("project.votes_voided", subject: @project, user_id: user.id, count:, reason:)
+          recompute
+          render json: weights_json
+        end
+
+        # POST voters/:user_id/restore: voided votes count again, except on
+        # pairs the person has voted on since.
+        def restore
+          user = User.find(params[:user_id])
+          count = 0
+          Vote.transaction do
+            @project.votes.where(voter: user, superseded_at: nil).where.not(voided_at: nil).order(created_at: :desc).each do |vote|
+              taken = @project.votes.active.exists?(voter: user, issue_low_id: vote.issue_low_id, issue_high_id: vote.issue_high_id)
+              next if taken
+
+              vote.update_columns(voided_at: nil, void_reason: nil)
+              count += 1
+            end
+          end
+          audit!("project.votes_restored", subject: @project, user_id: user.id, count:)
+          recompute
+          render json: weights_json
+        end
+
         private
 
         def recompute
@@ -51,13 +82,16 @@ module Api
         end
 
         def weights_json
-          voter_ids = @project.votes.active.distinct.pluck(:voter_id)
+          voter_ids = @project.votes.distinct.pluck(:voter_id)
           ids = voter_ids | @project.weight_overrides.pluck(:user_id)
           resolver = Ranking::Weights.new(@project)
           roles = resolver.roles_for(ids)
           effective = resolver.for(ids)
           overrides = @project.weight_overrides.where(user_id: ids).pluck(:user_id, :weight).to_h
           votes = @project.votes.active.where(voter_id: ids).group(:voter_id).count
+          activity = Activity.new(@project, ids)
+          policy = @project.policy
+          eligible = policy.eligible_ids(ids).to_set
           users = User.where(id: ids).includes(identities: :forge_instance).sort_by { [ -votes.fetch(it.id, 0), it.display_name.downcase ] }
           {
             role_weights: RepositoryPermission::ROLES.to_h { [ it, resolver.role_weight(it) ] },
@@ -65,7 +99,10 @@ module Api
               { id: user.id, name: user.display_name, avatar_url: user.avatar_url,
                 logins: user.identities.map { "#{it.forge_instance.host}:#{it.login}" },
                 role: roles.fetch(user.id, "none"), votes: votes.fetch(user.id, 0),
-                override: overrides[user.id]&.to_f, weight: effective.fetch(user.id) }
+                override: overrides[user.id]&.to_f, weight: effective.fetch(user.id),
+                eligible: eligible.include?(user.id),
+                blocked_reason: (policy.blocked_reason(user) unless eligible.include?(user.id)),
+                **activity.for(user.id) }
             end
           }
         end

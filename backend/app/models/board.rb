@@ -11,6 +11,7 @@ class Board < ApplicationRecord
   has_many :issues, through: :board_issues
   has_many :exclusions, class_name: "BoardExclusion", dependent: :delete_all
   has_many :rating_snapshots, dependent: :delete_all
+  has_many :config_versions, class_name: "BoardConfigVersion", dependent: :delete_all
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :algorithm, inclusion: { in: Ranking::ALGORITHMS.keys }
@@ -79,7 +80,15 @@ class Board < ApplicationRecord
     Board.visible_to(user).exists?(id:)
   end
 
-  def votable_by?(user) = visible_to?(user)
+  def votable_by?(user) = vote_blocked_reason(user).nil?
+
+  # nil when the user may vote on this board, else why not (see VoterPolicy).
+  def vote_blocked_reason(user)
+    return :login_required unless user
+    return :not_visible unless visible_to?(user)
+
+    project.policy.blocked_reason(user)
+  end
 
   # "public" rankings are only public while the board holds no private
   # issues; otherwise they fall back to "voters".

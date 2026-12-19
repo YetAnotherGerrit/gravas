@@ -9,7 +9,7 @@ module Api
         before_action :require_login!
         before_action :set_project
         before_action :require_project_admin!, except: %i[index show issues]
-        before_action :set_board, only: %i[show update destroy issues]
+        before_action :set_board, only: %i[show update destroy issues versions revert ranking_preview]
 
         def index
           boards = @project.boards.visible_to(current_user).order(:name)
@@ -21,9 +21,8 @@ module Api
         end
 
         def create
-          board = @project.boards.new(board_params)
-          if board.save
-            BoardMaterializer.new(board).call
+          board = @project.boards.new
+          if BoardSettings.new(board, user: current_user).save(board_params)
             audit!("board.created", subject: board, project: @project.slug)
             render json: { board: board_json(board.reload) }, status: :created
           else
@@ -32,9 +31,7 @@ module Api
         end
 
         def update
-          if @board.update(board_params)
-            BoardMaterializer.new(@board).call if @board.saved_change_to_filter?
-            Board.request_recompute(@board.id, wait: 0) if @board.saved_changes.keys.intersect?(Board::RANKING_FIELDS)
+          if BoardSettings.new(@board, user: current_user).save(board_params)
             audit!("board.updated", subject: @board, changed: @board.saved_changes.keys - %w[updated_at])
             render json: { board: board_json(@board.reload) }
           else
@@ -63,6 +60,35 @@ module Api
           render json: { issues: issues.map { issue_json(it) }, page:, per_page: PER_PAGE, total: }
         end
 
+        # GET versions: the board's settings history, newest first.
+        def versions
+          versions = @board.config_versions.includes(:created_by).order(number: :desc).limit(100)
+          render json: { versions: versions.map { version_json(it) } }
+        end
+
+        # POST versions/:number/revert: saves an old version's settings as a
+        # new version.
+        def revert
+          version = @board.config_versions.find_by!(number: params[:number])
+          if BoardSettings.new(@board, user: current_user).revert(version)
+            audit!("board.reverted", subject: @board, to_version: version.number)
+            render json: { board: board_json(@board.reload) }
+          else
+            render_validation_errors(@board)
+          end
+        end
+
+        # POST ranking_preview { board: { filter, algorithm, algo_params, decay_half_life_days } }:
+        # how the ranking would change with these settings, without saving.
+        def ranking_preview
+          proposed = @board.dup
+          proposed.id = @board.id
+          proposed.assign_attributes(board_params.slice(*Board::RANKING_FIELDS, "filter"))
+          return render_validation_errors(proposed) unless proposed.valid?
+
+          render json: RankingPreview.new(@board, proposed).call.then { preview_json(it) }
+        end
+
         # Live count + sample for the filter builder, without saving.
         def preview
           filter = BoardFilter.new(params.fetch(:filter, {}), project: @project)
@@ -80,6 +106,17 @@ module Api
         def set_board
           @board = @project.boards.find(params[:id])
           render_not_found unless @board.visible_to?(current_user)
+        end
+
+        def version_json(version)
+          { number: version.number, config: version.config, changed_keys: version.changed_keys,
+            reverted_from: version.reverted_from, created_at: version.created_at,
+            created_by: version.created_by&.display_name }
+        end
+
+        def preview_json(preview)
+          issues = Issue.includes(:repository).where(id: preview[:changes].map { it[:issue_id] }).index_by(&:id)
+          preview.merge(changes: preview[:changes].map { it.merge(issue: issue_json(issues.fetch(it[:issue_id]))) })
         end
 
         def board_params

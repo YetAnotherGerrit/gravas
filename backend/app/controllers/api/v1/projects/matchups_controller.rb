@@ -36,7 +36,11 @@ module Api
 
         def set_board
           @board = @project.boards.find(params[:board_id])
-          render_not_found unless @board.votable_by?(current_user)
+          reason = @board.vote_blocked_reason(current_user)
+          return unless reason
+          return render_not_found if reason == :not_visible
+
+          render_error(reason, :forbidden)
         end
 
         def render_next(status: :ok)

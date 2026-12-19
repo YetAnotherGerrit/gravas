@@ -8,6 +8,7 @@ class Project < ApplicationRecord
   has_many :weight_overrides, dependent: :delete_all
   has_many :votes # shared by all boards of the project
   has_many :skips
+  has_many :invites, class_name: "ProjectInvite", dependent: :delete_all
 
   normalizes :slug, with: ->(s) { s.to_s.strip.downcase }
 
@@ -16,10 +17,14 @@ class Project < ApplicationRecord
     format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/ }, exclusion: { in: %w[new] }
   validates :description, length: { maximum: 2000 }
   validates :revote_after_days, numericality: { only_integer: true, in: 1..3650 }, allow_nil: true
+  validate { VoterPolicy.errors(voter_policy).each { errors.add(:voter_policy, it) } }
+  before_validation { self.voter_policy = VoterPolicy.normalize(voter_policy) }
 
   before_validation { self.slug = name.to_s.parameterize.first(60).delete_suffix("-") if slug.blank? }
 
   def to_param = slug
+
+  def policy = VoterPolicy.new(self)
 
   # How long a decided or skipped pair stays out of a voter's queue; nil
   # means for good.

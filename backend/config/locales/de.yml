@@ -16,6 +16,10 @@ de:
       invalid_matchup: "Dieser Vergleich ist abgelaufen. Hier ist ein neuer."
       matchup_used: "Diesen Vergleich hast du schon beantwortet."
       issue_left_board: "Eines dieser Issues ist nicht mehr auf dem Board."
+      unknown_forge: "Verwende die Form host:login, z. B. github.com:octocat, mit einer auf dieser Instanz eingerichteten Forge."
+      not_member: "Nur Maintainer und Mitwirkende dieses Projekts (ab Triage/Reporter) können abstimmen."
+      not_invited: "In diesem Projekt kann nur mit Einladung abgestimmt werden."
+      account_too_new: "Dein Forge-Konto ist zu neu, um in diesem Projekt abzustimmen."
       not_found: "Nicht gefunden."
       spa_missing: "Die Weboberfläche wurde nicht gebaut. Führe `npm run build` in frontend/ aus oder nutze den Vite-Dev-Server."
   activerecord:

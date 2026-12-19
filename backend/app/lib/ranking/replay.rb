@@ -6,13 +6,16 @@ module Ranking
   class Replay
     Result = Data.define(:ratings, :votes_count, :watermark, :confidence, :params)
 
-    def initialize(board, now: Time.current)
+    # issue_ids: the issue set to rank instead of the board's current one
+    # (used to preview filter changes).
+    def initialize(board, now: Time.current, issue_ids: nil)
       @board = board
       @now = now
+      @issue_ids = issue_ids
     end
 
     def call
-      issue_ids = @board.board_issues.order(:issue_id).pluck(:issue_id)
+      issue_ids = @issue_ids&.sort || @board.board_issues.order(:issue_id).pluck(:issue_id)
       rows = @board.project.votes.active.where(issue_low_id: issue_ids, issue_high_id: issue_ids)
         .order(:created_at, :id).pluck(:id, :issue_low_id, :issue_high_id, :outcome, :voter_id, :created_at)
       weights = Weights.new(@board.project).for(rows.map { it[4] })

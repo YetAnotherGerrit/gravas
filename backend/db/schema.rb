@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_230011) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -25,6 +25,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
     t.index ["action", "created_at"], name: "index_audit_events_on_action_and_created_at"
     t.index ["actor_id"], name: "index_audit_events_on_actor_id"
     t.index ["subject_type", "subject_id"], name: "index_audit_events_on_subject"
+  end
+
+  create_table "board_config_versions", force: :cascade do |t|
+    t.bigint "board_id", null: false
+    t.integer "number", null: false
+    t.jsonb "config", null: false
+    t.jsonb "changed_keys", default: [], null: false
+    t.integer "reverted_from"
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
+    t.index ["board_id", "number"], name: "index_board_config_versions_on_board_id_and_number", unique: true
   end
 
   create_table "board_exclusions", force: :cascade do |t|
@@ -56,7 +67,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
     t.integer "decay_half_life_days"
     t.integer "coverage_k", default: 3, null: false
     t.string "visibility", default: "voters", null: false
-    t.jsonb "voter_policy", default: {"mode" => "logged_in"}, null: false
     t.jsonb "writeback", default: {}, null: false
     t.integer "issues_count", default: 0, null: false
     t.datetime "materialized_at"
@@ -136,6 +146,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
     t.index ["repository_id"], name: "index_issues_on_repository_id"
   end
 
+  create_table "project_invites", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.bigint "forge_instance_id", null: false
+    t.string "login", null: false
+    t.bigint "added_by_id"
+    t.datetime "created_at", null: false
+    t.index ["project_id", "forge_instance_id", "login"], name: "idx_on_project_id_forge_instance_id_login_708dbaa0d0", unique: true
+  end
+
   create_table "project_memberships", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.bigint "user_id", null: false
@@ -168,6 +187,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
     t.datetime "updated_at", null: false
     t.jsonb "role_weights", default: {}, null: false
     t.integer "revote_after_days"
+    t.jsonb "voter_policy", default: {"mode" => "logged_in"}, null: false
     t.index ["created_by_id"], name: "index_projects_on_created_by_id"
     t.index ["slug"], name: "index_projects_on_slug", unique: true
   end
@@ -453,6 +473,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
   end
 
   add_foreign_key "audit_events", "users", column: "actor_id"
+  add_foreign_key "board_config_versions", "boards", on_delete: :cascade
+  add_foreign_key "board_config_versions", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "board_exclusions", "boards", on_delete: :cascade
   add_foreign_key "board_exclusions", "issues", on_delete: :cascade
   add_foreign_key "board_exclusions", "users", column: "excluded_by_id", on_delete: :nullify
@@ -463,6 +485,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_230010) do
   add_foreign_key "identities", "forge_instances"
   add_foreign_key "identities", "users"
   add_foreign_key "issues", "repositories", on_delete: :cascade
+  add_foreign_key "project_invites", "forge_instances", on_delete: :cascade
+  add_foreign_key "project_invites", "projects", on_delete: :cascade
+  add_foreign_key "project_invites", "users", column: "added_by_id", on_delete: :nullify
   add_foreign_key "project_memberships", "projects", on_delete: :cascade
   add_foreign_key "project_memberships", "users", on_delete: :cascade
   add_foreign_key "project_repositories", "projects", on_delete: :cascade

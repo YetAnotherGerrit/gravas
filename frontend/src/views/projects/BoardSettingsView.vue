@@ -15,6 +15,8 @@ import {
 } from '@/api/types'
 import { ALGORITHMS, ALGORITHM_PARAMS } from '@/lib/algorithms'
 import { decayHint } from '@/lib/decay'
+import BoardHistory from '@/components/BoardHistory.vue'
+import RankingPreviewPanel from '@/components/RankingPreviewPanel.vue'
 import FilterBuilder from '@/components/FilterBuilder.vue'
 import FormField from '@/components/FormField.vue'
 import IssueRow from '@/components/IssueRow.vue'
@@ -74,6 +76,12 @@ async function load() {
   }
 }
 
+async function reverted() {
+  loaded.value = false
+  for (const key of Object.keys(algoParams)) delete algoParams[key]
+  await load()
+}
+
 async function loadExcluded() {
   excluded.value = (
     await api.get<{ issues: Issue[] }>(`${base.value}/${props.boardId}/issues?excluded=1`)
@@ -100,14 +108,18 @@ watch(
   { deep: true },
 )
 
+function proposal() {
+  const params = Object.fromEntries(
+    paramSpecs.value.map((spec) => [spec.key, algoParams[spec.key] ?? '']),
+  )
+  return { ...form, algo_params: params, filter: filter.value }
+}
+
 async function save() {
   saving.value = true
   errors.value = {}
   failure.value = null
-  const params = Object.fromEntries(
-    paramSpecs.value.map((spec) => [spec.key, algoParams[spec.key] ?? '']),
-  )
-  const payload = { board: { ...form, algo_params: params, filter: filter.value } }
+  const payload = { board: proposal() }
   try {
     const { board } = editing.value
       ? await api.patch<{ board: Board }>(`${base.value}/${props.boardId}`, payload)
@@ -255,6 +267,12 @@ onMounted(async () => {
       <p v-if="!excluded.length" class="muted">{{ t('board.noExcluded') }}</p>
     </section>
 
+    <RankingPreviewPanel
+      v-if="editing"
+      :url="`${base}/${boardId}/ranking_preview`"
+      :proposal="proposal"
+    />
+
     <div class="btn-row actions">
       <button type="submit" class="btn btn-primary" :disabled="saving">
         {{ editing ? t('board.save') : t('board.create') }}
@@ -264,6 +282,12 @@ onMounted(async () => {
       </button>
     </div>
   </form>
+  <BoardHistory
+    v-if="editing && loaded"
+    :url="`${base}/${boardId}`"
+    class="history"
+    @reverted="reverted"
+  />
 </template>
 
 <style scoped>
@@ -278,6 +302,9 @@ onMounted(async () => {
 }
 .small {
   font-size: var(--font-size-sm);
+}
+.history {
+  margin-top: var(--space-6);
 }
 .actions {
   justify-content: space-between;

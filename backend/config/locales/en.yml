@@ -16,6 +16,10 @@ en:
       invalid_matchup: "This matchup has expired. Here is a new one."
       matchup_used: "You already answered this matchup."
       issue_left_board: "One of these issues is no longer on the board."
+      unknown_forge: "Use the form host:login, e.g. github.com:octocat, with a forge configured on this instance."
+      not_member: "Only maintainers and collaborators of this project (Triage/Reporter or higher) can vote."
+      not_invited: "Voting in this project is by invitation only."
+      account_too_new: "Your forge account is too new to vote in this project."
       not_found: "Not found."
       spa_missing: "The web interface has not been built. Run `npm run build` in frontend/ or use the Vite dev server."
   activerecord:

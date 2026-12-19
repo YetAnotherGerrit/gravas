@@ -248,7 +248,24 @@
     "voting": "Abstimmung",
     "revoteAfter": "Erneut fragen nach (Tagen)",
     "revoteAfterHelp": "Nach so vielen Tagen werden bereits entschiedene oder übersprungene Paare auf allen Boards dieses Projekts erneut vorgelegt. Leer lassen, um nie erneut zu fragen.",
-    "votingSaved": "Gespeichert."
+    "votingSaved": "Gespeichert.",
+    "whoCanVote": "Wer abstimmen darf",
+    "voterModes": {
+      "logged_in": "Alle Angemeldeten",
+      "logged_inHelp": "Wer ein Board sehen kann, darf darauf abstimmen.",
+      "members": "Projektmitglieder",
+      "membersHelp": "Personen mit mindestens Triage/Reporter-Zugriff auf ein Repository dieses Projekts.",
+      "invited": "Nur Eingeladene",
+      "invitedHelp": "Nur die Personen auf der Einladungsliste unten."
+    },
+    "minAccountAge": "Mindestalter des Forge-Kontos (Tage)",
+    "minAccountAgeHelp": "Stimmen von jüngeren Konten zählen nicht. Leer lassen für kein Mindestalter.",
+    "votingRulesNote": "Projekt-Admins dürfen immer abstimmen. Wer diese Regeln nicht mehr erfüllt, dessen Stimmen zählen nicht mehr; sie zählen wieder, wenn die Regeln gelockert werden.",
+    "invites": "Eingeladene",
+    "invitesIntro": "Personen über ihr Forge-Handle hinzufügen, z. B. github.com:octocat. Sie müssen sich noch nicht angemeldet haben.",
+    "noInvites": "Noch niemand eingeladen.",
+    "invite": "Einladen",
+    "uninvite": "Entfernen"
   },
   "picker": {
     "forge": "Forge",
@@ -321,7 +338,35 @@
     "nameHelp": "Zum Beispiel „Bugs“ oder „Nächstes Release“. Alle Boards eines Projekts teilen sich die Stimmen.",
     "decayHintNever": "Stimmen verlieren in dieser Rangliste an Gewicht, werden aber nie erneuert, weil Paare nicht erneut vorgelegt werden. Die Rangliste wird dadurch mit der Zeit unsicherer. Setze „Erneut fragen nach“ im Projekt am besten auf etwa {days} Tage.",
     "decayHintLater": "Stimmen verlieren viel schneller an Gewicht ({days} Tage Halbwertszeit), als Paare erneut vorgelegt werden (alle {revote} Tage). Setze „Erneut fragen nach“ im Projekt am besten auf etwa {days} Tage.",
-    "decayHintLink": "Projekteinstellungen"
+    "decayHintLink": "Projekteinstellungen",
+    "rankingPreview": {
+      "title": "Änderungen am Ranking ansehen",
+      "intro": "Zeigt, wie sich das Ranking mit den Einstellungen oben ändern würde, bevor du speicherst.",
+      "run": "Vorschau",
+      "summary": "{moved} Issues verschieben sich, {added} kommen hinzu, {removed} fallen weg. {kept} der Top 10 bleiben in den Top 10.",
+      "issue": "Issue",
+      "now": "Jetzt",
+      "then": "Mit Änderungen",
+      "unchanged": "Das Ranking würde sich nicht ändern."
+    },
+    "history": {
+      "title": "Verlauf der Einstellungen",
+      "version": "Version {number}",
+      "current": "aktuell",
+      "created": "Board angelegt",
+      "revertedFrom": "Version {number} wiederhergestellt",
+      "revert": "Wiederherstellen",
+      "revertConfirm": "Die Einstellungen von Version {number} wiederherstellen? Das wird als neue Version gespeichert.",
+      "keys": {
+        "name": "Name",
+        "filter": "Issues",
+        "coverage_k": "Vergleiche pro Issue",
+        "algorithm": "Algorithmus",
+        "algo_params": "Algorithmus-Parameter",
+        "decay_half_life_days": "Halbwertszeit",
+        "visibility": "Sichtbarkeit des Rankings"
+      }
+    }
   },
   "issue": {
     "openOnForge": "Auf {forge} öffnen",
@@ -349,7 +394,14 @@
     "showMore": "Mehr anzeigen",
     "showLess": "Weniger anzeigen",
     "confidence": "Konfidenz des Boards {percent} %",
-    "question": "Welches davon sollten wir zuerst angehen?"
+    "question": "Welches davon sollten wir zuerst angehen?",
+    "blocked": {
+      "login_required": "Melde dich an, um abzustimmen.",
+      "not_visible": "Du kannst dieses Board nicht sehen.",
+      "not_member": "Nur Mitglieder dieses Projekts (ab Triage/Reporter) können abstimmen.",
+      "not_invited": "In diesem Projekt kann nur mit Einladung abgestimmt werden.",
+      "account_too_new": "Dein Forge-Konto ist zu neu, um in diesem Projekt abzustimmen."
+    }
   },
   "ranking": {
     "title": "Rangliste",
@@ -416,6 +468,22 @@
       "triage": "Triage / Reporter",
       "read": "Read / Guest",
       "none": "Kein Zugriff"
+    },
+    "activity": "Aktivität",
+    "activityText": "{day} in 24 h · Spitze {peak}/h",
+    "unusual": "ungewöhnlich schnell",
+    "unusualHelp": "Mehr als 120 Stimmen innerhalb einer Stunde in den letzten 7 Tagen. Prüfe, ob das echte Entscheidungen sind.",
+    "voidedCount": "({count} ungültig)",
+    "actions": "Aktionen",
+    "void": "Stimmen ungültig machen",
+    "restore": "Stimmen wiederherstellen",
+    "voidPrompt": "Die {count} Stimmen von {name} nicht mehr zählen? Gib einen Grund an (er wird im Audit-Log festgehalten).",
+    "blocked": {
+      "not_member": "kein Mitglied",
+      "not_invited": "nicht eingeladen",
+      "account_too_new": "Konto zu neu",
+      "login_required": "—",
+      "not_visible": "—"
     }
   }
 }

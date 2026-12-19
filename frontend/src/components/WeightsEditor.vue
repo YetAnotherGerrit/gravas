@@ -38,6 +38,15 @@ async function run(request: () => Promise<Weights>) {
 }
 
 const saveRoles = () => run(() => api.patch<Weights>(url, { role_weights: { ...roleForm } }))
+async function voidVotes(voter: Voter) {
+  const reason = window.prompt(t('weights.voidPrompt', { name: voter.name, count: voter.votes }))
+  if (reason === null) return
+  await run(() => api.post<Weights>(`${url}/voters/${voter.id}/void`, { reason }))
+}
+
+const restoreVotes = (voter: Voter) =>
+  run(() => api.post<Weights>(`${url}/voters/${voter.id}/restore`))
+
 const saveOverride = (voter: Voter) =>
   run(() => api.put<Weights>(`${url}/voters/${voter.id}`, { weight: overrideForm[voter.id] }))
 
@@ -75,8 +84,12 @@ onMounted(() => run(() => api.get<Weights>(url)).then(() => (saved.value = false
             <th scope="col">{{ t('weights.voter') }}</th>
             <th scope="col">{{ t('weights.role') }}</th>
             <th scope="col" class="num">{{ t('weights.votes') }}</th>
+            <th scope="col">{{ t('weights.activity') }}</th>
             <th scope="col">{{ t('weights.override') }}</th>
             <th scope="col" class="num">{{ t('weights.effective') }}</th>
+            <th scope="col">
+              <span class="visually-hidden">{{ t('weights.actions') }}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -86,7 +99,18 @@ onMounted(() => run(() => api.get<Weights>(url)).then(() => (saved.value = false
               <span class="muted small">{{ voter.logins.join(', ') }}</span>
             </td>
             <td>{{ t(`weights.roles.${voter.role}`) }}</td>
-            <td class="num">{{ voter.votes }}</td>
+            <td class="num">
+              {{ voter.votes }}
+              <span v-if="voter.voided" class="muted small">{{
+                t('weights.voidedCount', { count: voter.voided })
+              }}</span>
+            </td>
+            <td class="small">
+              {{ t('weights.activityText', { day: voter.votes_24h, peak: voter.peak_hour }) }}
+              <span v-if="voter.unusual" class="flag" :title="t('weights.unusualHelp')">{{
+                t('weights.unusual')
+              }}</span>
+            </td>
             <td>
               <form class="override" @submit.prevent="saveOverride(voter)">
                 <label :for="`override-${voter.id}`" class="visually-hidden">{{
@@ -107,7 +131,30 @@ onMounted(() => run(() => api.get<Weights>(url)).then(() => (saved.value = false
                 </button>
               </form>
             </td>
-            <td class="num">{{ voter.weight }}</td>
+            <td class="num">
+              {{ voter.eligible ? voter.weight : 0 }}
+              <span v-if="!voter.eligible" class="muted small">{{
+                t(`weights.blocked.${voter.blocked_reason ?? 'not_member'}`)
+              }}</span>
+            </td>
+            <td>
+              <button
+                v-if="voter.votes"
+                type="button"
+                class="btn btn-small btn-danger"
+                @click="voidVotes(voter)"
+              >
+                {{ t('weights.void') }} <span class="visually-hidden">{{ voter.name }}</span>
+              </button>
+              <button
+                v-if="voter.voided"
+                type="button"
+                class="btn btn-small"
+                @click="restoreVotes(voter)"
+              >
+                {{ t('weights.restore') }} <span class="visually-hidden">{{ voter.name }}</span>
+              </button>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -145,6 +192,15 @@ onMounted(() => run(() => api.get<Weights>(url)).then(() => (saved.value = false
 }
 .num {
   text-align: right !important;
+}
+.flag {
+  display: inline-block;
+  margin-left: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+  font-weight: 600;
 }
 .override {
   display: flex;

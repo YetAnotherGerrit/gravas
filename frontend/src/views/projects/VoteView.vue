@@ -40,8 +40,12 @@ async function load() {
     ])
     board.value = b.board
     await show(m, false)
-  } catch {
-    failure.value = t('common.error')
+  } catch (e) {
+    // 403: the project's voter rules exclude this person; say why.
+    failure.value =
+      e instanceof ApiError && e.status === 403
+        ? (e.serverMessage ?? t('common.error'))
+        : t('common.error')
   }
 }
 

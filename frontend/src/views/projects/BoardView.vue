@@ -89,6 +89,13 @@ onMounted(load)
       </div>
     </div>
     <p class="lead">{{ t('vote.question') }}</p>
+    <p
+      v-if="!board.can_vote && board.vote_blocked_reason"
+      class="notice"
+      data-testid="vote-blocked"
+    >
+      {{ t(`vote.blocked.${board.vote_blocked_reason}`) }}
+    </p>
 
     <section class="card" aria-labelledby="issues-heading">
       <h2 id="issues-heading">

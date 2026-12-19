@@ -146,4 +146,81 @@ describe('board settings: ranking', () => {
       visibility: 'admins',
     })
   })
+
+  it('previews ranking changes and restores an earlier version', async () => {
+    let previewed: { board: Record<string, unknown> } | undefined
+    let reverted = false
+    const versions = [
+      {
+        number: 2,
+        config: {},
+        changed_keys: ['algorithm'],
+        reverted_from: null,
+        created_at: '2026-12-01T10:00:00Z',
+        created_by: 'Ada',
+      },
+      {
+        number: 1,
+        config: {},
+        changed_keys: [],
+        reverted_from: null,
+        created_at: '2026-11-01T10:00:00Z',
+        created_by: 'Ada',
+      },
+    ]
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ user: makeUser(), forges: [github] })],
+      'GET /projects/core/facets': [
+        200,
+        { labels: [], milestones: [], issue_types: [], assignees: [], repositories: [] },
+      ],
+      'GET /projects/core': [
+        200,
+        { project: { slug: 'core', name: 'Core', revote_after_days: null } },
+      ],
+      'GET /projects/core/boards/4': [200, { board }],
+      'GET /projects/core/boards/4/issues?excluded=1': [200, { issues: [] }],
+      'GET /projects/core/boards/4/versions': [200, { versions }],
+      'POST /projects/core/boards/4/versions/1/revert': () => {
+        reverted = true
+        return [200, { board }]
+      },
+      'POST /projects/core/boards/preview': [200, { count: 2, sample: [] }],
+      'POST /projects/core/boards/4/ranking_preview': (init) => {
+        previewed = JSON.parse(String(init?.body))
+        return [
+          200,
+          {
+            current_count: 2,
+            proposed_count: 2,
+            moved_count: 2,
+            added_count: 0,
+            removed_count: 0,
+            top10_kept: 2,
+            changes: [
+              { issue_id: 1, from: 2, to: 1, delta: 1, issue: issue(1) },
+              { issue_id: 2, from: 1, to: 2, delta: -1, issue: issue(2) },
+            ],
+          },
+        ]
+      },
+    })
+    vi.stubGlobal('confirm', () => true)
+    const wrapper = await mountApp('/projects/core/boards/4/settings')
+    await wrapper.get('#board-algorithm').setValue('bradley_terry')
+    const panel = wrapper.get('[aria-labelledby=ranking-preview-heading]')
+    await panel.get('button').trigger('click')
+    await flushPromises()
+    expect(previewed?.board.algorithm).toBe('bradley_terry')
+    expect(panel.get('[data-testid=ranking-preview]').text()).toContain('2 issues move')
+    expect(panel.text()).toContain('▲1')
+
+    const history = wrapper.get('[data-testid=history]')
+    expect(history.text()).toContain('algorithm')
+    expect(history.text()).toContain('Board created')
+    await history.get('button').trigger('click')
+    await flushPromises()
+    expect(reverted).toBe(true)
+  })
 })
