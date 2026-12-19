@@ -75,7 +75,7 @@ body:
     id: version
     attributes:
       label: Gravas version
-      description: The image tag or commit you run, e.g. `edge` or `454436d`.
+      description: The image tag or commit you run, e.g. `edge` or a short commit ID like `1a2b3c4`.
     validations:
       required: true
   - type: textarea
