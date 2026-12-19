@@ -318,7 +318,10 @@
       "voters": "Alle, die auf diesem Board abstimmen können",
       "admins": "Nur Projekt-Admins"
     },
-    "nameHelp": "Zum Beispiel „Bugs“ oder „Nächstes Release“. Alle Boards eines Projekts teilen sich die Stimmen."
+    "nameHelp": "Zum Beispiel „Bugs“ oder „Nächstes Release“. Alle Boards eines Projekts teilen sich die Stimmen.",
+    "decayHintNever": "Stimmen verlieren in dieser Rangliste an Gewicht, werden aber nie erneuert, weil Paare nicht erneut vorgelegt werden. Die Rangliste wird dadurch mit der Zeit unsicherer. Setze „Erneut fragen nach“ im Projekt am besten auf etwa {days} Tage.",
+    "decayHintLater": "Stimmen verlieren viel schneller an Gewicht ({days} Tage Halbwertszeit), als Paare erneut vorgelegt werden (alle {revote} Tage). Setze „Erneut fragen nach“ im Projekt am besten auf etwa {days} Tage.",
+    "decayHintLink": "Projekteinstellungen"
   },
   "issue": {
     "openOnForge": "Auf {forge} öffnen",

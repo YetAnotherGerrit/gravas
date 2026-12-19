@@ -318,7 +318,10 @@
       "voters": "Everyone who can vote on this board",
       "admins": "Project admins only"
     },
-    "nameHelp": "For example “Bugs” or “Next release”. All boards of a project share the votes."
+    "nameHelp": "For example “Bugs” or “Next release”. All boards of a project share the votes.",
+    "decayHintNever": "Votes fade in this ranking, but voters are never asked to renew them, so the ranking gets less certain over time. Consider setting “Ask again after” on the project to about {days} days.",
+    "decayHintLater": "Votes fade much faster ({days}-day half-life) than voters are asked to renew them (every {revote} days). Consider setting “Ask again after” on the project to about {days} days.",
+    "decayHintLink": "Project settings"
   },
   "issue": {
     "openOnForge": "Open on {forge}",

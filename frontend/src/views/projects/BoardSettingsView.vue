@@ -11,8 +11,10 @@ import {
   type BoardFilter,
   type Facets,
   type Issue,
+  type Project,
 } from '@/api/types'
 import { ALGORITHMS, ALGORITHM_PARAMS } from '@/lib/algorithms'
+import { decayHint } from '@/lib/decay'
 import FilterBuilder from '@/components/FilterBuilder.vue'
 import FormField from '@/components/FormField.vue'
 import IssueRow from '@/components/IssueRow.vue'
@@ -41,10 +43,18 @@ const errors = ref<Record<string, string[]>>({})
 const failure = ref<string | null>(null)
 const saving = ref(false)
 const loaded = ref(false)
+// The project's "ask again after" interval, for the half-life hint.
+const revoteAfterDays = ref<number | null>(null)
+const halfLife = computed(() => Number(form.decay_half_life_days) || null)
+const hint = computed(() => decayHint(halfLife.value, revoteAfterDays.value))
 
 async function load() {
   try {
     facets.value = await api.get<Facets>(`/projects/${props.slug}/facets`)
+    api
+      .get<{ project: Project }>(`/projects/${props.slug}`)
+      .then(({ project }) => (revoteAfterDays.value = project.revote_after_days))
+      .catch(() => undefined) // the hint is optional
     if (props.boardId) {
       const { board } = await api.get<{ board: Board }>(`${base.value}/${props.boardId}`)
       Object.assign(form, {
@@ -194,6 +204,14 @@ onMounted(async () => {
         :help="t('board.decayHelp')"
         :errors="errors.decay_half_life_days"
       />
+      <p v-if="hint" class="notice" data-testid="decay-hint" aria-live="polite">
+        {{
+          hint === 'never'
+            ? t('board.decayHintNever', { days: halfLife })
+            : t('board.decayHintLater', { days: halfLife, revote: revoteAfterDays })
+        }}
+        <RouterLink :to="`/projects/${slug}`">{{ t('board.decayHintLink') }}</RouterLink>
+      </p>
       <div class="field">
         <label for="board-visibility">{{ t('board.visibility') }}</label>
         <select

@@ -103,6 +103,10 @@ describe('board settings: ranking', () => {
         200,
         { labels: [], milestones: [], issue_types: [], assignees: [], repositories: [] },
       ],
+      'GET /projects/core': [
+        200,
+        { project: { slug: 'core', name: 'Core', revote_after_days: null } },
+      ],
       'GET /projects/core/boards/4': [200, { board }],
       'GET /projects/core/boards/4/issues?excluded=1': [200, { issues: [] }],
       'POST /projects/core/boards/preview': [200, { count: 2, sample: [] }],
@@ -117,6 +121,7 @@ describe('board settings: ranking', () => {
     await wrapper.get(`#${tau.attributes('for')}`).setValue('0.8')
     const decay = wrapper.findAll('label').find((l) => l.text().startsWith('Vote half-life'))!
     await wrapper.get(`#${decay.attributes('for')}`).setValue('60')
+    expect(wrapper.get('[data-testid=decay-hint]').text()).toContain('never asked to renew')
     await wrapper.get('#board-visibility').setValue('admins')
     await wrapper.get('form').trigger('submit')
     await flushPromises()
