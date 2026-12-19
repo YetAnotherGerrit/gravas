@@ -122,7 +122,7 @@ describe('board settings', () => {
 })
 
 describe('project landing page without login', () => {
-  it('shows the project, its public boards and a login button', async () => {
+  it('shows the project and its public boards; login is in the header and returns here', async () => {
     const fetchMock = mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, sessionResponse({ forges: [github] })],
@@ -142,7 +142,8 @@ describe('project landing page without login', () => {
     expect(wrapper.get('h1').text()).toBe('Core')
     expect(wrapper.text()).toContain('Our backlog')
     expect(wrapper.get('a[href="/projects/core/boards/4/ranking"]').text()).toBe('Roadmap')
-    expect(wrapper.get('[data-testid=login-prompt] a').attributes('href')).toBe(
+    expect(wrapper.get('[data-testid=login-hint]').find('a').exists()).toBe(false)
+    expect(wrapper.get('[data-testid=user-area] a').attributes('href')).toBe(
       '/login?return_to=/projects/core',
     )
     expect(wrapper.find('[aria-labelledby=repos-heading]').exists()).toBe(false)
@@ -153,7 +154,47 @@ describe('project landing page without login', () => {
   })
 })
 
-describe('project page', () => {
+describe('project page when logged in', () => {
+  it('looks the same for admins, with links to settings and a new board', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, session],
+      'GET /projects/core': [
+        200,
+        { project: { ...project, boards: [{ id: 4, name: 'Roadmap', issues_count: 9 }] } },
+      ],
+    })
+    const wrapper = await mountApp('/projects/core')
+    expect(wrapper.get('a[href="/projects/core/boards/4"]').text()).toBe('Roadmap')
+    expect(wrapper.get('a[href="/projects/core/settings"]').text()).toBe('Project settings')
+    expect(wrapper.find('a[href="/projects/core/boards/new"]').exists()).toBe(true)
+    expect(wrapper.find('[aria-labelledby=repos-heading]').exists()).toBe(false)
+  })
+
+  it('logging out on the settings page leads to the project page', async () => {
+    let loggedIn = true
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': () => [200, loggedIn ? session : sessionResponse({ forges: [github] })],
+      'DELETE /session': () => {
+        loggedIn = false
+        return [204, null]
+      },
+      'GET /projects/core': [200, { project: { ...project, can_admin: loggedIn } }],
+      'GET /projects/core/repositories': [200, { repositories: [] }],
+      'GET /projects/core/admins': [200, { admins: [admin] }],
+      'GET /projects/core/weights': [200, { role_weights: {}, voters: [] }],
+    })
+    const wrapper = await mountApp('/projects/core/settings')
+    expect(wrapper.find('[aria-labelledby=repos-heading]').exists()).toBe(true)
+    await wrapper.get('[data-testid=user-area] button').trigger('click')
+    await flushPromises()
+    await vi.waitFor(() => expect(wrapper.find('[data-testid=login-hint]').exists()).toBe(true))
+    expect(wrapper.find('[aria-labelledby=repos-heading]').exists()).toBe(false)
+  })
+})
+
+describe('project settings page', () => {
   function projectRoutes(extra = {}) {
     return {
       'GET /meta': [200, meta] as [number, unknown],
@@ -201,7 +242,7 @@ describe('project page', () => {
         },
       }),
     )
-    const wrapper = await mountApp('/projects/core')
+    const wrapper = await mountApp('/projects/core/settings')
     const section = wrapper.get('[aria-labelledby=voting-settings-heading]')
     const field = (label: string) => {
       const el = section.findAll('label').find((l) => l.text().startsWith(label))!
@@ -244,7 +285,7 @@ describe('project page', () => {
         ],
       }),
     )
-    const wrapper = await mountApp('/projects/core')
+    const wrapper = await mountApp('/projects/core/settings')
     const list = () => wrapper.get('[data-testid=invites]')
     expect(list().text()).toContain('github.com:ada')
     const form = wrapper.get('form.add-invite')
@@ -268,7 +309,7 @@ describe('project page', () => {
         },
       }),
     )
-    const wrapper = await mountApp('/projects/core')
+    const wrapper = await mountApp('/projects/core/settings')
     await wrapper
       .findAll('button')
       .find((b) => b.text() === 'Add repository')!
@@ -296,7 +337,7 @@ describe('project page', () => {
         ],
       }),
     )
-    const wrapper = await mountApp('/projects/core')
+    const wrapper = await mountApp('/projects/core/settings')
     await wrapper
       .findAll('button')
       .find((b) => b.text() === 'Add repository')!

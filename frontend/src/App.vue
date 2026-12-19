@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { computed, onMounted } from 'vue'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
@@ -11,11 +11,23 @@ const { t } = useI18n()
 const metaStore = useMetaStore()
 const session = useSessionStore()
 const router = useRouter()
+const route = useRoute()
 
+// After logout: stay on pages that work without login; otherwise go to the
+// current project's landing page, or home outside of projects.
 async function logout() {
   await session.logout()
-  await router.push('/')
+  if (!route.matched.some((record) => record.meta.requiresAuth)) return
+  const slug = route.params.slug
+  await router.push(typeof slug === 'string' ? `/projects/${slug}` : '/')
 }
+
+// The header's login comes back to the current page.
+const loginTarget = computed(() =>
+  route.name === 'home' || route.name === 'login' || route.name === 'not-found'
+    ? { name: 'login' }
+    : { name: 'login', query: { return_to: route.fullPath } },
+)
 
 onMounted(() => {
   void metaStore.load()
@@ -28,7 +40,6 @@ onMounted(() => {
     <div class="bar">
       <RouterLink to="/" class="brand">{{ t('app.name') }}</RouterLink>
       <nav :aria-label="t('nav.main')">
-        <RouterLink to="/">{{ t('nav.home') }}</RouterLink>
         <RouterLink v-if="session.isAdmin" to="/admin">{{ t('nav.admin') }}</RouterLink>
       </nav>
       <div class="user" data-testid="user-area">
@@ -48,7 +59,7 @@ onMounted(() => {
           </RouterLink>
           <button type="button" class="btn btn-small" @click="logout">{{ t('nav.logout') }}</button>
         </template>
-        <RouterLink v-else-if="session.loaded" to="/login" class="btn btn-small btn-primary">
+        <RouterLink v-else-if="session.loaded" :to="loginTarget" class="btn btn-small btn-primary">
           {{ t('nav.login') }}
         </RouterLink>
       </div>
@@ -57,7 +68,7 @@ onMounted(() => {
   </header>
 
   <main id="main" tabindex="-1">
-    <RouterView />
+    <RouterView :key="`${session.user?.id ?? 'guest'}`" />
   </main>
 
   <footer class="site-footer">

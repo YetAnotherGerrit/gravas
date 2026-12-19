@@ -31,13 +31,23 @@ module ApiJson
   end
 
   def project_json(project, detail: false)
+    admin = project.admin?(current_user)
     json = { slug: project.slug, name: project.name, description: project.description,
-             repositories_count: project.project_repositories.size, boards_count: project.boards.size,
-             can_admin: project.admin?(current_user), revote_after_days: project.revote_after_days,
+             can_admin: admin, revote_after_days: project.revote_after_days,
              voter_policy: project.policy.then { { mode: it.mode, min_account_age_days: it.min_account_age_days } },
              created_at: project.created_at }
+    json.merge!(project_counts(project, admin))
     json[:boards] = landing_boards(project).order(:name).map { board_json(it) } if detail
     json
+  end
+
+  # Admins count everything; everyone else only public repositories and the
+  # boards they can open.
+  def project_counts(project, admin)
+    return { repositories_count: project.project_repositories.size, boards_count: project.boards.size } if admin
+
+    { repositories_count: project.repositories.where(private: false).count,
+      boards_count: landing_boards(project).count }
   end
 
   # Boards listed on a project's page: those the user can see, or without

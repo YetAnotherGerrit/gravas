@@ -93,16 +93,19 @@ describe('ranking page', () => {
     expect(wrapper.get('[data-testid=ranking-meta]').text()).toContain('being counted')
   })
 
-  it('sends visitors to the login page when the ranking needs login', async () => {
+  it('explains when the ranking needs login; the header login comes back here', async () => {
     mockApi({
       'GET /meta': [200, meta],
       'GET /session': [200, sessionResponse({ forges: [github] })],
       'GET /projects/core/boards/4/ranking?page=1': [401, { error: { code: 'unauthenticated' } }],
     })
     const wrapper = await mountApp('/projects/core/boards/4/ranking')
-    await vi.waitFor(() => expect(wrapper.router.currentRoute.value.name).toBe('login'))
-    expect(wrapper.router.currentRoute.value.query.return_to).toBe(
-      '/projects/core/boards/4/ranking',
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain('This ranking is only visible after login.'),
+    )
+    expect(wrapper.router.currentRoute.value.name).toBe('board-ranking')
+    expect(wrapper.get('[data-testid=user-area] a').attributes('href')).toBe(
+      '/login?return_to=/projects/core/boards/4/ranking',
     )
   })
 })

@@ -6,7 +6,6 @@
   },
   "nav": {
     "main": "Main navigation",
-    "home": "Home",
     "login": "Log in",
     "account": "Account",
     "admin": "Admin",
@@ -265,7 +264,10 @@
     "invite": "Invite",
     "uninvite": "Remove",
     "loginToVote": "Log in to compare issues and help decide what comes first.",
-    "noPublicBoards": "This project has no public rankings. Log in to see its boards."
+    "noPublicBoards": "This project has no public rankings. Log in to see its boards.",
+    "settingsOf": "Settings: {name}",
+    "adminsOnly": "Only the project's admins can change its settings.",
+    "notFound": "This project does not exist."
   },
   "picker": {
     "forge": "Forge",
@@ -415,7 +417,8 @@
     "score": "Score",
     "matches": "Comparisons",
     "new": "new",
-    "uncertaintyHelp": "Uncertainty: the true score is probably within this range."
+    "uncertaintyHelp": "Uncertainty: the true score is probably within this range.",
+    "loginRequired": "This ranking is only visible after login."
   },
   "algorithms": {
     "elo": {

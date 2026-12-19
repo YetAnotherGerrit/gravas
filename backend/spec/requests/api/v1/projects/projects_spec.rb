@@ -52,11 +52,14 @@ RSpec.describe "Projects API" do
 
     it "shows the landing page without login, with boards whose ranking is public" do
       project = create(:project, description: "Our backlog")
+      project.repositories << create(:repository, forge_instance: forge, private: false) <<
+        create(:repository, forge_instance: forge, private: true)
       create(:board, project:, name: "Open", visibility: "public")
       create(:board, project:, name: "Voters", visibility: "voters")
       get "/api/v1/projects/#{project.slug}"
       expect(json["project"]).to include("name" => project.name, "description" => "Our backlog", "can_admin" => false)
       expect(json["project"]["boards"].map { it["name"] }).to eq([ "Open" ])
+      expect(json["project"]).to include("boards_count" => 1, "repositories_count" => 1)
 
       login_github(forge)
       get "/api/v1/projects/#{project.slug}"

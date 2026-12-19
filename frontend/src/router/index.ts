@@ -39,6 +39,13 @@ export function createAppRouter() {
         props: true,
       },
       {
+        path: '/projects/:slug/settings',
+        name: 'project-settings',
+        component: () => import('@/views/projects/ProjectSettingsView.vue'),
+        props: true,
+        meta: { requiresAuth: true },
+      },
+      {
         path: '/projects/:slug/boards/new',
         name: 'board-new',
         component: () => import('@/views/projects/BoardSettingsView.vue'),

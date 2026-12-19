@@ -136,10 +136,12 @@ Instance admins create **projects** under **Admin → Projects**; the creator
 becomes the project's first admin and can add others. Projects are kept
 separate: each has its own page at `/projects/<address>`, meant to be linked
 from the repository's README or community, and only instance admins see a list
-of all projects. Without login the project page shows the project's
-description, its boards with a public ranking and a login button. After
-login, the home page lists the boards of the projects a person takes part in
-(as admin or voter).
+of all projects. The project page looks the same for everyone: its
+description and the boards the visitor can see (without login, those with a
+public ranking). Project admins manage the project on a separate settings page
+linked from there. After login, the home page lists the boards of the projects
+a person takes part in (as admin or voter). Logging out keeps you on pages that
+work without login and otherwise returns you to the project's page.
 
 Project admins add repositories they administer on the forge (GitHub: admin;
 GitLab: Maintainer or Owner):

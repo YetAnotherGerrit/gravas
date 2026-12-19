@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 import { ApiError, api } from '@/api/client'
@@ -12,8 +12,6 @@ import { useSessionStore } from '@/stores/session'
 
 const props = defineProps<{ slug: string; boardId: string }>()
 const { t } = useI18n()
-const route = useRoute()
-const router = useRouter()
 const session = useSessionStore()
 
 const data = ref<RankingResponse | null>(null)
@@ -33,7 +31,7 @@ async function load() {
     failure.value = null
   } catch (e) {
     if (e instanceof ApiError && e.status === 401) {
-      await router.replace({ name: 'login', query: { return_to: route.fullPath } })
+      failure.value = t('ranking.loginRequired')
     } else if (e instanceof ApiError && e.status === 404) {
       failure.value = t('ranking.notFound')
     } else {
