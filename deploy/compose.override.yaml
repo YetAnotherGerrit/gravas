@@ -18,6 +18,9 @@ services:
       - --accesslog=true
       - --accesslog.format=json
       - --entrypoints.web.address=:80
+      # A replica that vanished (crash, kill, node loss) is given up on quickly,
+      # so the retry middleware sends the request to another one.
+      - --serversTransport.forwardingTimeouts.dialTimeout=2s
       - --providers.docker.endpoint=tcp://socket-proxy:2375
       - --providers.docker.exposedByDefault=false
       - --providers.docker.network=${GRAVAS_PUBLIC_NETWORK:-gravas-public}

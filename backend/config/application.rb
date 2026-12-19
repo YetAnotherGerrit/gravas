@@ -1,4 +1,5 @@
 require_relative "boot"
+require_relative "../lib/boot/request_metrics"
 
 require "rails"
 # Pick the frameworks you want:
@@ -65,5 +66,7 @@ module Gravas
       httponly: true, expire_after: 30.days
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use config.session_store, config.session_options
+    # Rack::Attack inserts itself (after the session, so limits can count per user).
+    config.middleware.insert_before 0, RequestMetrics::Middleware
   end
 end

@@ -47,7 +47,7 @@ class VoteRecorder
         raise Error, :matchup_used if Vote.exists?(matchup_nonce: data.nonce)
 
         now = Time.current
-        @board.project.votes.active.where(voter_id: @user.id, issue_low_id: low, issue_high_id: high)
+        @board.project.votes.active.where(voter_id: same_person_ids, issue_low_id: low, issue_high_id: high)
           .update_all(superseded_at: now)
         Vote.create!(project_id: @board.project_id, issue_low_id: low,
           issue_high_id: high, outcome:, voter: @user, origin_board: @board, matchup_nonce: data.nonce, created_at: now)
@@ -59,6 +59,12 @@ class VoteRecorder
       retry if attempts < 2
       raise
     end
+  end
+
+  # The voter plus their deleted earlier accounts (matched by identity
+  # tombstones): a new vote replaces the old account's vote on the pair.
+  def same_person_ids
+    @same_person_ids ||= [ @user.id, *IdentityTombstone.user_ids_for(@user.identities.includes(:forge_instance)) ]
   end
 
   def verified!

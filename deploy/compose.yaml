@@ -22,6 +22,12 @@ x-app: &app
     GRAVAS_SOURCE_URL: ${GRAVAS_SOURCE_URL:-https://github.com/YetAnotherGerrit/gravas}
     RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
     RAILS_MAX_THREADS: ${RAILS_MAX_THREADS:-5}
+    # Optional: Prometheus /metrics token, deleted-account hash retention,
+    # rate-limit multiplier (0 = off, for load tests only).
+    GRAVAS_METRICS_TOKEN: ${GRAVAS_METRICS_TOKEN:-}
+    GRAVAS_TOMBSTONE_RETENTION_DAYS: ${GRAVAS_TOMBSTONE_RETENTION_DAYS:-}
+    GRAVAS_AUDIT_IP_RETENTION_DAYS: ${GRAVAS_AUDIT_IP_RETENTION_DAYS:-90}
+    GRAVAS_RATE_LIMIT_SCALE: ${GRAVAS_RATE_LIMIT_SCALE:-1}
     DB_HOST: ${DB_HOST:-postgres}
     DB_PORT: ${DB_PORT:-5432}
     DB_USER: ${DB_USER:-gravas}
@@ -78,6 +84,9 @@ services:
       - --entrypoints.websecure.address=:443
       - --entrypoints.websecure.http.tls.certresolver=le
       - --entrypoints.websecure.transport.respondingTimeouts.readTimeout=30s
+      # A replica that vanished (crash, kill, node loss) is given up on quickly,
+      # so the retry middleware sends the request to another one.
+      - --serversTransport.forwardingTimeouts.dialTimeout=2s
       - --certificatesresolvers.le.acme.email=${ACME_EMAIL:-}
       - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
       - --certificatesresolvers.le.acme.tlschallenge=true

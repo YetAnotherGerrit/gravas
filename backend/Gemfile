@@ -36,3 +36,6 @@ end
 group :test do
   gem "webmock"
 end
+
+gem "rack-attack", "~> 6.8"
+gem "prometheus-client", "~> 5.0"

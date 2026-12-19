@@ -1,6 +1,8 @@
 Rails.application.routes.draw do
   # Liveness: 200 if the app booted. Used by container healthchecks and Traefik.
   get "up" => "rails/health#show", as: :rails_health_check
+  # Prometheus (needs GRAVAS_METRICS_TOKEN).
+  get "metrics" => "metrics#show"
 
   # Forge OAuth (browser redirects, not JSON).
   scope "auth", controller: "auth" do
@@ -21,6 +23,7 @@ Rails.application.routes.draw do
 
       resource :session, only: %i[show destroy]
       resources :identities, only: :destroy
+      resource :account, only: %i[show destroy]
 
       resource :setup, only: :show, controller: "setup" do
         post :unlock

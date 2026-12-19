@@ -11,11 +11,12 @@ Each ranking is a deterministic replay of an immutable vote log, so you can
 change the algorithm, vote weights or decay afterwards and every ranking
 follows.
 
-> **Status:** early development. Milestones 1–7 are done: skeleton; login,
+> **Status:** early development. Milestones 1–8 are done: skeleton; login,
 > forges, setup wizard and instance admin; projects, repository sync and boards
 > with filters; voting; rankings with weights and visibility rules; admin tools
 > (ranking preview and settings history, voter rules, audit and voiding votes);
-> write-back of rankings to the forge.
+> write-back of rankings to the forge; privacy and hardening (account deletion,
+> rate limits, CSP, metrics, load tests).
 
 ## Repository layout
 
@@ -241,6 +242,18 @@ write-back is turned off or when the board is deleted, Gravas removes its
 labels and clears its field values. The GitHub App needs **Issues: write**,
 which new apps request; problems (e.g. a missing field) are shown in the board
 settings.
+
+### Operations and privacy
+
+Monitoring (Prometheus `/metrics`), rate limits, backups, retention settings
+and account deletion are described in [docs/operations.md](docs/operations.md).
+Instance operators can start their privacy notice from
+[docs/privacy-notice.md](docs/privacy-notice.md). Load tests:
+[loadtest/README.md](loadtest/README.md).
+
+Users can delete their account on the Account page. Their votes stay
+anonymously; a keyed hash of their forge accounts prevents voting twice by
+signing up again.
 
 ### Configuration
 

@@ -93,7 +93,15 @@
     "link": "Link another account",
     "linkWith": "Link {name} account",
     "linked": "Account linked.",
-    "admin": "You are an instance admin."
+    "admin": "You are an instance admin.",
+    "deleteTitle": "Delete account",
+    "deleteIntro": "Deletes your name, avatar, linked forge accounts and their tokens, your skips and your admin roles. Your votes stay in the rankings anonymously. To prevent voting twice, Gravas keeps a keyed hash of your forge accounts: if you sign up again with one of them, your new votes replace the old ones.",
+    "deleteBlocked": "Before you can delete your account:",
+    "lastInstanceAdmin": "Make someone else an instance admin first (Admin → Users).",
+    "soleAdmin": "you are its only admin. Add another admin or delete the project.",
+    "connectedRepositories": "These repositories were connected with your forge account and will stop syncing until a project admin connects them again: {repositories}",
+    "delete": "Delete my account",
+    "deleteConfirm": "Delete your account? This cannot be undone."
   },
   "setup": {
     "title": "Set up Gravas",

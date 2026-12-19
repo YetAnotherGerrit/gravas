@@ -5,6 +5,8 @@ class User < ApplicationRecord
   scope :active, -> { where(anonymized_at: nil) }
 
   def display_name
+    return I18n.t("gravas.deleted_user") if anonymized_at?
+
     name.presence || identities.first&.login || "user-#{id}"
   end
 end

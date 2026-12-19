@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 
 import { ApiError } from '@/api/client'
 import type { Identity } from '@/api/types'
+import DeleteAccount from '@/components/DeleteAccount.vue'
 import ForgeLoginButtons from '@/components/ForgeLoginButtons.vue'
 import { errorKey } from '@/lib/errors'
 import { formatDate } from '@/lib/format'
@@ -76,6 +77,8 @@ async function unlink(identity: Identity) {
     <h2 id="link-heading">{{ t('account.link') }}</h2>
     <ForgeLoginButtons :forges="session.forges" link />
   </section>
+
+  <DeleteAccount />
 </template>
 
 <style scoped>

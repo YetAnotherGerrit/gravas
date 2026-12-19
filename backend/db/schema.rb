@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_100001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -117,6 +117,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
     t.index ["forge_instance_id", "login"], name: "index_identities_on_forge_instance_id_and_login"
     t.index ["forge_instance_id"], name: "index_identities_on_forge_instance_id"
     t.index ["user_id"], name: "index_identities_on_user_id"
+  end
+
+  create_table "identity_tombstones", force: :cascade do |t|
+    t.string "uid_hmac", null: false
+    t.bigint "user_id", null: false
+    t.datetime "expires_at"
+    t.datetime "created_at", null: false
+    t.index ["expires_at"], name: "index_identity_tombstones_on_expires_at", where: "(expires_at IS NOT NULL)"
+    t.index ["uid_hmac"], name: "index_identity_tombstones_on_uid_hmac"
+    t.index ["user_id"], name: "index_identity_tombstones_on_user_id"
   end
 
   create_table "issues", force: :cascade do |t|
@@ -500,6 +510,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_000001) do
   add_foreign_key "boards", "rating_snapshots", column: "live_snapshot_id", on_delete: :nullify
   add_foreign_key "identities", "forge_instances"
   add_foreign_key "identities", "users"
+  add_foreign_key "identity_tombstones", "users", on_delete: :cascade
   add_foreign_key "issues", "repositories", on_delete: :cascade
   add_foreign_key "project_invites", "forge_instances", on_delete: :cascade
   add_foreign_key "project_invites", "projects", on_delete: :cascade

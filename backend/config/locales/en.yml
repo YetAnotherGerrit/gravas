@@ -1,6 +1,7 @@
 en:
   gravas:
     name: "Gravas"
+    deleted_user: "Deleted user"
     errors:
       unauthenticated: "Please log in."
       forbidden: "You are not allowed to do this."
@@ -20,6 +21,8 @@ en:
       not_member: "Only maintainers and collaborators of this project (Triage/Reporter or higher) can vote."
       not_invited: "Voting in this project is by invitation only."
       account_too_new: "Your forge account is too new to vote in this project."
+      account_deletion_blocked: "Your account cannot be deleted yet: hand over the projects you administer alone, or the instance admin role, first."
+      rate_limited: "Too many requests. Please wait a moment and try again."
       not_found: "Not found."
       spa_missing: "The web interface has not been built. Run `npm run build` in frontend/ or use the Vite dev server."
   activerecord:

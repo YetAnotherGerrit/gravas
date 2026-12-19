@@ -93,7 +93,15 @@
     "link": "Weiteres Konto verknüpfen",
     "linkWith": "{name}-Konto verknüpfen",
     "linked": "Konto verknüpft.",
-    "admin": "Du bist Instanz-Admin."
+    "admin": "Du bist Instanz-Admin.",
+    "deleteTitle": "Account löschen",
+    "deleteIntro": "Löscht deinen Namen, dein Avatar, deine verknüpften Forge-Konten samt Tokens, deine übersprungenen Paare und deine Admin-Rollen. Deine Stimmen bleiben anonym in den Rankings. Damit niemand doppelt abstimmt, behält Gravas einen verschlüsselten Hash deiner Forge-Konten: Meldest du dich mit einem davon neu an, ersetzen deine neuen Stimmen die alten.",
+    "deleteBlocked": "Bevor du deinen Account löschen kannst:",
+    "lastInstanceAdmin": "Mache zuerst jemand anderen zum Instanz-Admin (Admin → Benutzer).",
+    "soleAdmin": "du bist der einzige Admin. Füge einen weiteren Admin hinzu oder lösche das Projekt.",
+    "connectedRepositories": "Diese Repositories wurden mit deinem Forge-Konto verbunden und werden nicht mehr synchronisiert, bis ein Projekt-Admin sie neu verbindet: {repositories}",
+    "delete": "Meinen Account löschen",
+    "deleteConfirm": "Deinen Account löschen? Das kann nicht rückgängig gemacht werden."
   },
   "setup": {
     "title": "Gravas einrichten",

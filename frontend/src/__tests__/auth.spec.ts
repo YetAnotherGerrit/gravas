@@ -99,6 +99,67 @@ describe('login page', () => {
 })
 
 describe('account page', () => {
+  it('deletes the account and logs out', async () => {
+    let deleted = false
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': () => [
+        200,
+        deleted
+          ? sessionResponse({ forges: [github] })
+          : sessionResponse({ user: makeUser(), forges: [github] }),
+      ],
+      'GET /account': [
+        200,
+        {
+          deletion: {
+            blocked: false,
+            last_instance_admin: false,
+            sole_admin_projects: [],
+            connected_repositories: ['g/p'],
+          },
+        },
+      ],
+      'DELETE /account': () => {
+        deleted = true
+        return [204, null]
+      },
+    })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const wrapper = await mountApp('/account')
+    const section = wrapper.get('[aria-labelledby=delete-heading]')
+    expect(section.text()).toContain('g/p')
+    await section.get('button').trigger('click')
+    await flushPromises()
+    expect(deleted).toBe(true)
+    await vi.waitFor(() => expect(wrapper.router.currentRoute.value.path).toBe('/'))
+  })
+
+  it('explains what blocks the deletion', async () => {
+    mockApi({
+      'GET /meta': [200, meta],
+      'GET /session': [200, sessionResponse({ user: makeUser(), forges: [github] })],
+      'GET /account': [
+        200,
+        {
+          deletion: {
+            blocked: true,
+            last_instance_admin: true,
+            sole_admin_projects: [{ slug: 'core', name: 'Core' }],
+            connected_repositories: [],
+          },
+        },
+      ],
+    })
+    const wrapper = await mountApp('/account')
+    const blocked = wrapper.get('[data-testid=delete-blocked]')
+    expect(blocked.text()).toContain('Make someone else an instance admin')
+    expect(blocked.get('a').attributes('href')).toBe('/projects/core/settings')
+    expect(
+      wrapper.get('[aria-labelledby=delete-heading] button').attributes('disabled'),
+    ).toBeDefined()
+  })
+
   it('unlinks an identity with the CSRF header', async () => {
     const user = makeUser({
       identities: [

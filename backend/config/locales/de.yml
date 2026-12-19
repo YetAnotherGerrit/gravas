@@ -1,6 +1,7 @@
 de:
   gravas:
     name: "Gravas"
+    deleted_user: "Gelöschter Account"
     errors:
       unauthenticated: "Bitte melde dich an."
       forbidden: "Dazu bist du nicht berechtigt."
@@ -20,6 +21,8 @@ de:
       not_member: "Nur Maintainer und Mitwirkende dieses Projekts (ab Triage/Reporter) können abstimmen."
       not_invited: "In diesem Projekt kann nur mit Einladung abgestimmt werden."
       account_too_new: "Dein Forge-Konto ist zu neu, um in diesem Projekt abzustimmen."
+      account_deletion_blocked: "Dein Account kann noch nicht gelöscht werden: Übergib zuerst die Projekte, die du allein verwaltest, oder die Instanz-Admin-Rolle."
+      rate_limited: "Zu viele Anfragen. Bitte warte einen Moment und versuche es erneut."
       not_found: "Nicht gefunden."
       spa_missing: "Die Weboberfläche wurde nicht gebaut. Führe `npm run build` in frontend/ aus oder nutze den Vite-Dev-Server."
   activerecord:
